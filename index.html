@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MADAR A.I. — Sales CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ── CSS Custom Properties ── */
+:root {
+  --bg-primary: #0D0D0D;
+  --bg-secondary: #141414;
+  --bg-card: #1A1A1A;
+  --bg-hover: #222222;
+  --silver: #C8C8C8;
+  --silver-light: #E8E8E8;
+  --silver-dim: #888888;
+  --purple: #7B2FBE;
+  --purple-bright: #A855F7;
+  --purple-glow: rgba(123,47,190,0.3);
+  --purple-dim: #4A1A8A;
+  --text-primary: #F0F0F0;
+  --text-secondary: #999999;
+  --text-muted: #555555;
+  --border: rgba(255,255,255,0.07);
+  --border-purple: rgba(168,85,247,0.3);
+  --success: #22C55E;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --sidebar-w: 220px;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+input, select, textarea { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: 0 0 1rem;
+}
+.sidebar-logo {
+  padding: 1.25rem 1rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+.logo-name { font-family: 'Orbitron', sans-serif; font-size: .85rem; font-weight: 700; letter-spacing: .05em; }
+.logo-name span.s { color: var(--silver); }
+.logo-name span.p { color: var(--purple-bright); }
+.logo-sub { font-family: 'Orbitron', sans-serif; font-size: .42rem; color: var(--purple-bright); letter-spacing: .15em; margin-top: 2px; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; padding: 1rem .5rem; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .65rem .9rem;
+  border-radius: 8px;
+  font-size: .88rem;
+  color: var(--text-secondary);
+  transition: all .2s;
+  position: relative;
+  cursor: pointer;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--purple-glow); color: var(--purple-bright); border: 1px solid var(--border-purple); }
+.nav-item svg { flex-shrink: 0; width: 18px; height: 18px; }
+.nav-badge {
+  margin-right: auto; margin-left: 0;
+  background: var(--danger);
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  min-width: 18px;
+  text-align: center;
+}
+.sidebar-footer {
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--border);
+  display: flex; gap: .5rem; flex-wrap: wrap;
+}
+.sidebar-footer button {
+  font-size: .72rem;
+  padding: .35rem .6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  background: transparent;
+  transition: all .2s;
+}
+.sidebar-footer button:hover { border-color: var(--border-purple); color: var(--purple-bright); }
+
+/* ── Main Content ── */
+.main {
+  margin-right: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.view { display: none; flex: 1; flex-direction: column; }
+.view.active { display: flex; }
+
+/* ── Page Header ── */
+.page-header {
+  padding: 1.25rem 1.5rem 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; gap: .75rem;
+}
+.page-title { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: var(--silver-light); }
+.page-subtitle { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+.btn-add {
+  display: flex; align-items: center; gap: .4rem;
+  background: var(--purple);
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  padding: .55rem 1rem;
+  border-radius: 8px;
+  transition: all .2s;
+  border: 1px solid transparent;
+}
+.btn-add:hover { background: var(--purple-bright); box-shadow: 0 0 16px var(--purple-glow); }
+
+/* ── Alert Bar ── */
+.alert-bar {
+  margin: .75rem 1.5rem 0;
+  border-radius: 10px;
+  padding: .65rem 1rem;
+  font-size: .82rem;
+  display: flex; align-items: center; gap: .6rem;
+  flex-wrap: wrap;
+}
+.alert-bar.danger { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+.alert-bar.warning { background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.3); color: #fcd34d; }
+.alert-bar.success { background: rgba(34,197,94,.10); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+.alert-pill {
+  padding: .2rem .55rem;
+  border-radius: 99px;
+  font-size: .72rem;
+  font-weight: 600;
+}
+.alert-bar.danger .alert-pill { background: rgba(239,68,68,.25); }
+.alert-bar.warning .alert-pill { background: rgba(245,158,11,.2); }
+.alert-bar.success .alert-pill { background: rgba(34,197,94,.2); }
+
+/* ── Stats Row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: .85rem;
+  padding: 1rem 1.5rem;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  transition: all .2s;
+}
+.stat-card:hover { border-color: var(--border-purple); box-shadow: 0 0 12px var(--purple-glow); }
+.stat-label { font-size: .72rem; color: var(--text-secondary); margin-bottom: .35rem; }
+.stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--silver-light); }
+.stat-value.green { color: var(--success); }
+.stat-value.red { color: var(--danger); }
+.stat-value.purple { color: var(--purple-bright); }
+.stat-sub { font-size: .7rem; color: var(--text-muted); margin-top: .25rem; }
+
+/* ── Dashboard Grid ── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1rem;
+  padding: 0 1.5rem 1.5rem;
+  flex: 1;
+}
+.dash-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+.dash-card-title {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--silver-dim);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: .85rem;
+}
+.chart-wrap { position: relative; height: 260px; }
+
+/* ── Recent Activity ── */
+.activity-list { display: flex; flex-direction: column; gap: .6rem; }
+.activity-item {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .55rem .75rem;
+  background: var(--bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all .2s;
+}
+.activity-item:hover { border-color: var(--border-purple); }
+.activity-name { font-size: .83rem; font-weight: 500; flex: 1; }
+.activity-meta { font-size: .7rem; color: var(--text-muted); }
+
+/* ── Stage Badge ── */
+.stage-badge {
+  display: inline-flex; align-items: center;
+  padding: .18rem .55rem;
+  border-radius: 99px;
+  font-size: .68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Kanban ── */
+.kanban-wrap {
+  flex: 1;
+  overflow-x: auto;
+  padding: 1rem 1.5rem 1.5rem;
+  display: flex;
+  gap: .85rem;
+}
+.kanban-col {
+  min-width: 220px;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  flex-shrink: 0;
+}
+.kanban-col-header {
+  padding: .55rem .75rem;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: .78rem;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+.kanban-col-header .col-count {
+  background: rgba(255,255,255,.08);
+  border-radius: 99px;
+  padding: .1rem .45rem;
+  font-size: .7rem;
+}
+.kanban-col.won .kanban-col-header { border-color: rgba(34,197,94,.35); box-shadow: 0 0 8px rgba(34,197,94,.15); }
+.kanban-col.lost .kanban-col-header { border-color: rgba(239,68,68,.35); box-shadow: 0 0 8px rgba(239,68,68,.15); }
+.kanban-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  min-height: 80px;
+  border-radius: 8px;
+  padding: .3rem;
+  transition: background .15s;
+}
+.kanban-col-body.drag-over { background: var(--purple-glow); }
+
+/* Lead Card */
+.lead-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .7rem .8rem;
+  cursor: grab;
+  transition: all .2s;
+  user-select: none;
+}
+.lead-card:hover { border-color: var(--border-purple); box-shadow: 0 0 10px var(--purple-glow); transform: translateY(-1px); }
+.lead-card:active { cursor: grabbing; }
+.lead-card-name { font-size: .83rem; font-weight: 600; margin-bottom: .4rem; line-height: 1.3; }
+.lead-card-phone {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .75rem;
+  color: var(--text-secondary);
+  margin-bottom: .4rem;
+}
+.wa-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  background: rgba(37,211,102,.15);
+  border-radius: 50%;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.wa-btn:hover { background: rgba(37,211,102,.35); }
+.lead-card-footer { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .35rem; }
+.lead-card-amount {
+  font-size: .7rem;
+  color: var(--silver-dim);
+  background: rgba(200,200,200,.07);
+  padding: .12rem .4rem;
+  border-radius: 4px;
+}
+.lead-card-profit {
+  font-size: .7rem;
+  font-weight: 600;
+  padding: .12rem .4rem;
+  border-radius: 4px;
+}
+.lead-card-profit.pos { background: rgba(34,197,94,.12); color: #86efac; }
+.lead-card-profit.neg { background: rgba(239,68,68,.12); color: #fca5a5; }
+.badge-no-response {
+  font-size: .64rem;
+  background: rgba(245,158,11,.15);
+  color: #fcd34d;
+  padding: .1rem .4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.badge-overdue {
+  font-size: .64rem;
+  background: rgba(239,68,68,.15);
+  color: #fca5a5;
+  padding: .1rem .4rem;
+  border-radius: 4px;
+}
+.badge-today {
+  font-size: .64rem;
+  background: rgba(245,158,11,.2);
+  color: #fcd34d;
+  padding: .1rem .4rem;
+  border-radius: 4px;
+}
+
+/* ── Table View ── */
+.table-toolbar {
+  padding: 1rem 1.5rem .75rem;
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.search-input {
+  flex: 1; min-width: 180px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .55rem .9rem;
+  color: var(--text-primary);
+  font-size: .85rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.search-input:focus { border-color: var(--border-purple); }
+.filter-select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .55rem .8rem;
+  color: var(--text-primary);
+  font-size: .82rem;
+  outline: none;
+  cursor: pointer;
+}
+.filter-select:focus { border-color: var(--border-purple); }
+.btn-outline {
+  display: flex; align-items: center; gap: .35rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .5rem .85rem;
+  font-size: .8rem;
+  color: var(--text-secondary);
+  transition: all .2s;
+}
+.btn-outline:hover { border-color: var(--border-purple); color: var(--purple-bright); }
+.table-wrap { flex: 1; overflow-x: auto; padding: 0 1.5rem 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+thead tr { border-bottom: 1px solid var(--border); }
+th {
+  text-align: right;
+  padding: .6rem .8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+td {
+  padding: .65rem .8rem;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  vertical-align: middle;
+}
+tr:hover td { background: var(--bg-hover); }
+.td-company { font-weight: 600; font-size: .85rem; }
+.td-phone { color: var(--text-secondary); font-size: .78rem; white-space: nowrap; }
+.td-amount { font-size: .78rem; color: var(--silver-dim); white-space: nowrap; }
+.td-profit { font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.td-profit.pos { color: var(--success); }
+.td-profit.neg { color: var(--danger); }
+.td-actions { display: flex; align-items: center; gap: .4rem; }
+.action-btn {
+  width: 30px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+  transition: all .2s;
+  font-size: .85rem;
+}
+.action-btn.edit { color: var(--silver-dim); }
+.action-btn.edit:hover { background: var(--bg-hover); color: var(--purple-bright); }
+.action-btn.del { color: var(--text-muted); }
+.action-btn.del:hover { background: rgba(239,68,68,.1); color: var(--danger); }
+.action-btn.wa { color: #25D366; }
+.action-btn.wa:hover { background: rgba(37,211,102,.1); }
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem;
+  padding: 4rem 2rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+.empty-state svg { opacity: .25; }
+.empty-state p { font-size: .9rem; }
+
+/* ── Analytics ── */
+.analytics-wrap { padding: 1rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.analytics-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+.analytics-card-title { font-size: .78rem; font-weight: 600; color: var(--silver-dim); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .85rem; }
+.analytics-chart-wrap { position: relative; height: 220px; }
+.analytics-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; }
+.analytics-stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .85rem 1rem;
+}
+.analytics-stat-label { font-size: .72rem; color: var(--text-muted); margin-bottom: .3rem; }
+.analytics-stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; }
+
+/* ── Modal Overlay ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+/* Add/Edit Modal */
+.modal-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-purple);
+  border-top: 3px solid var(--purple-bright);
+  border-radius: 14px;
+  width: min(520px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  transform: translateY(20px);
+  transition: transform .25s;
+  scrollbar-width: thin;
+  scrollbar-color: var(--purple-dim) transparent;
+}
+.modal-overlay.open .modal-box { transform: translateY(0); }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.modal-title { font-family: 'Orbitron', sans-serif; font-size: .95rem; color: var(--silver-light); }
+.modal-close {
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  transition: all .2s;
+}
+.modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+.form-group { display: flex; flex-direction: column; gap: .35rem; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.form-input {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .6rem .85rem;
+  color: var(--text-primary);
+  font-size: .85rem;
+  outline: none;
+  transition: border-color .2s;
+  width: 100%;
+}
+.form-input:focus { border-color: var(--border-purple); box-shadow: 0 0 0 3px rgba(123,47,190,.1); }
+.form-input.error { border-color: var(--danger); }
+textarea.form-input { resize: vertical; min-height: 70px; }
+.toggle-row {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .6rem .85rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.toggle-label { font-size: .83rem; flex: 1; }
+.toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute; inset: 0;
+  background: var(--bg-hover);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background .2s;
+  border: 1px solid var(--border);
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 14px; height: 14px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  transition: all .2s;
+}
+.toggle-switch input:checked + .toggle-track { background: var(--purple); border-color: var(--purple); }
+.toggle-switch input:checked + .toggle-track::after { right: auto; left: 2px; background: #fff; }
+.modal-footer {
+  display: flex; gap: .75rem; justify-content: flex-end;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.btn-cancel {
+  padding: .55rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: .85rem;
+  transition: all .2s;
+}
+.btn-cancel:hover { border-color: var(--border-purple); color: var(--text-primary); }
+.btn-save {
+  padding: .55rem 1.3rem;
+  border-radius: 8px;
+  background: var(--purple);
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.btn-save:hover { background: var(--purple-bright); box-shadow: 0 0 14px var(--purple-glow); }
+
+/* Detail Drawer */
+.drawer-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+.drawer {
+  position: fixed;
+  top: 0; left: 0;
+  width: min(480px, 96vw);
+  height: 100vh;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-purple);
+  z-index: 501;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform .25s;
+  overflow: hidden;
+}
+.drawer-overlay.open .drawer { transform: translateX(0); }
+.drawer-header {
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 1rem;
+}
+.drawer-name { font-size: 1.05rem; font-weight: 700; flex: 1; line-height: 1.3; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 1.2rem 1.5rem; scrollbar-width: thin; scrollbar-color: var(--purple-dim) transparent; }
+.drawer-section { margin-bottom: 1.25rem; }
+.drawer-section-title { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .6rem; font-weight: 600; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.detail-field { display: flex; flex-direction: column; gap: .2rem; }
+.detail-field-label { font-size: .7rem; color: var(--text-muted); }
+.detail-field-value { font-size: .85rem; color: var(--text-primary); }
+.stage-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+.stage-pill {
+  padding: .3rem .65rem;
+  border-radius: 99px;
+  font-size: .72rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all .2s;
+  opacity: .55;
+}
+.stage-pill:hover { opacity: 1; transform: scale(1.05); }
+.stage-pill.active { opacity: 1; box-shadow: 0 0 8px var(--purple-glow); }
+.timeline { display: flex; flex-direction: column; gap: .5rem; }
+.timeline-item { display: flex; gap: .6rem; align-items: flex-start; font-size: .78rem; }
+.timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); flex-shrink: 0; margin-top: .25rem; }
+.timeline-content { flex: 1; }
+.timeline-stage { font-weight: 600; }
+.timeline-time { font-size: .68rem; color: var(--text-muted); margin-top: 1px; }
+.drawer-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  display: flex; gap: .6rem;
+}
+.btn-wa {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .55rem 1rem;
+  border-radius: 8px;
+  background: rgba(37,211,102,.15);
+  color: #25D366;
+  font-size: .85rem;
+  font-weight: 600;
+  border: 1px solid rgba(37,211,102,.25);
+  transition: all .2s;
+}
+.btn-wa:hover { background: rgba(37,211,102,.25); }
+.btn-edit-lead {
+  flex: 1;
+  padding: .55rem 1rem;
+  border-radius: 8px;
+  background: var(--purple);
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.btn-edit-lead:hover { background: var(--purple-bright); }
+.btn-del-lead {
+  padding: .55rem .9rem;
+  border-radius: 8px;
+  border: 1px solid rgba(239,68,68,.3);
+  color: var(--danger);
+  font-size: .85rem;
+  transition: all .2s;
+}
+.btn-del-lead:hover { background: rgba(239,68,68,.1); }
+
+/* ── Confirm Dialog ── */
+.confirm-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  z-index: 600;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.confirm-overlay.open { opacity: 1; pointer-events: all; }
+.confirm-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  width: min(360px, 90vw);
+  text-align: center;
+  transform: scale(.9);
+  transition: transform .2s;
+}
+.confirm-overlay.open .confirm-box { transform: scale(1); }
+.confirm-icon { font-size: 2rem; margin-bottom: .75rem; }
+.confirm-title { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+.confirm-msg { font-size: .82rem; color: var(--text-secondary); margin-bottom: 1.25rem; }
+.confirm-btns { display: flex; gap: .75rem; justify-content: center; }
+.btn-confirm-cancel {
+  padding: .55rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: .85rem;
+  transition: all .2s;
+}
+.btn-confirm-cancel:hover { border-color: var(--border-purple); color: var(--text-primary); }
+.btn-confirm-ok {
+  padding: .55rem 1.3rem;
+  border-radius: 8px;
+  background: var(--danger);
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.btn-confirm-ok:hover { background: #dc2626; }
+
+/* ── Bottom Nav (mobile) ── */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  padding: .5rem 0 calc(.5rem + env(safe-area-inset-bottom));
+}
+.bottom-nav-items { display: flex; justify-content: space-around; }
+.bottom-nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: .2rem;
+  padding: .35rem .75rem;
+  border-radius: 8px;
+  font-size: .65rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .2s;
+  position: relative;
+}
+.bottom-nav-item.active { color: var(--purple-bright); }
+.bottom-nav-item svg { width: 20px; height: 20px; }
+.bottom-badge {
+  position: absolute;
+  top: .2rem; right: .3rem;
+  background: var(--danger);
+  color: #fff;
+  font-size: .55rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 99px;
+}
+
+/* ── Sales Tools ── */
+.sales-tabs {
+  display: flex; gap: .5rem;
+  padding: .75rem 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.sales-tab {
+  padding: .6rem 1.1rem;
+  border-radius: 8px 8px 0 0;
+  font-size: .85rem;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-bottom: none;
+  transition: all .2s;
+  margin-bottom: -1px;
+}
+.sales-tab:hover { color: var(--text-primary); }
+.sales-tab.active { background: var(--bg-card); border-color: var(--border); border-bottom-color: var(--bg-card); color: var(--purple-bright); }
+.sales-panel { display: none; flex: 1; flex-direction: column; padding: 1.25rem 1.5rem 2rem; }
+.sales-panel.active { display: flex; }
+.sales-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: .75rem;
+}
+.packages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.pkg-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: all .2s;
+  position: relative;
+}
+.pkg-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.pkg-card.silver { border-top: 3px solid var(--silver); }
+.pkg-card.purple { border-top: 3px solid var(--purple-bright); box-shadow: 0 0 16px var(--purple-glow); }
+.pkg-card.gold { border-top: 3px solid #F59E0B; }
+.pkg-header {
+  padding: 1.1rem 1.2rem .75rem;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.pkg-name { font-family: 'Orbitron', sans-serif; font-size: .88rem; font-weight: 700; }
+.pkg-card.silver .pkg-name { color: var(--silver); }
+.pkg-card.purple .pkg-name { color: var(--purple-bright); }
+.pkg-card.gold .pkg-name { color: #F59E0B; }
+.pkg-actions { display: flex; gap: .3rem; }
+.pkg-price {
+  padding: 0 1.2rem .75rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+.pkg-card.silver .pkg-price { color: var(--silver-light); }
+.pkg-card.purple .pkg-price { color: var(--purple-bright); }
+.pkg-card.gold .pkg-price { color: #F59E0B; }
+.pkg-price-sub { font-size: .7rem; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 400; }
+.pkg-desc { padding: 0 1.2rem .75rem; font-size: .78rem; color: var(--text-secondary); }
+.pkg-features { padding: 0 1.2rem 1.2rem; list-style: none; display: flex; flex-direction: column; gap: .4rem; }
+.pkg-features li { display: flex; align-items: flex-start; gap: .5rem; font-size: .78rem; color: var(--text-secondary); }
+.pkg-features li::before { content: '✓'; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.pkg-card.silver .pkg-features li::before { color: var(--silver); }
+.pkg-card.purple .pkg-features li::before { color: var(--purple-bright); }
+.pkg-card.gold .pkg-features li::before { color: #F59E0B; }
+.pkg-empty {
+  grid-column: 1/-1;
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  padding: 3rem;
+  color: var(--text-muted);
+}
+/* Pitch / Email */
+.pitch-wrap { display: flex; flex-direction: column; gap: 1rem; flex: 1; }
+.pitch-controls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.pitch-editor-wrap, .pitch-preview-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pitch-label {
+  padding: .5rem .9rem;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.pitch-textarea {
+  width: 100%;
+  min-height: 200px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 1rem;
+  color: var(--text-primary);
+  font-size: .85rem;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.7;
+  resize: vertical;
+}
+.pitch-preview {
+  padding: 1rem 1.2rem;
+  font-size: .85rem;
+  line-height: 1.8;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  min-height: 100px;
+}
+.pitch-preview .highlight { color: var(--purple-bright); font-weight: 600; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--purple-dim); border-radius: 99px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-right: 0; padding-bottom: 70px; }
+  .bottom-nav { display: block; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .analytics-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .detail-grid { grid-template-columns: 1fr; }
+  .kanban-wrap { padding: .75rem; }
+  .page-header { padding: 1rem; }
+  .table-wrap { padding: 0 .75rem 1rem; }
+  .table-toolbar { padding: .75rem; }
+  .analytics-wrap { padding: .75rem; }
+  th:nth-child(3), td:nth-child(3),
+  th:nth-child(4), td:nth-child(4) { display: none; }
+}
+@media (max-width: 480px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .modal-box { padding: 1rem; }
+}
+
+/* ── Utility ── */
+.text-success { color: var(--success); }
+.text-danger { color: var(--danger); }
+.text-warning { color: var(--warning); }
+.text-purple { color: var(--purple-bright); }
+.text-silver { color: var(--silver); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <!-- Logo SVG -->
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="mL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8E8E8"/><stop offset="100%" stop-color="#888888"/></linearGradient>
+        <linearGradient id="mR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7B2FBE"/><stop offset="100%" stop-color="#A855F7"/></linearGradient>
+      </defs>
+      <!-- Speed lines -->
+      <line x1="1" y1="13" x2="8" y2="13" stroke="#C8C8C8" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+      <line x1="3" y1="18" x2="8" y2="18" stroke="#C8C8C8" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+      <line x1="5" y1="23" x2="8" y2="23" stroke="#C8C8C8" stroke-width="1.5" stroke-linecap="round" opacity=".3"/>
+      <!-- M left half -->
+      <path d="M9 28 L9 8 L18 20 L18 28 Z" fill="url(#mL)"/>
+      <!-- M right half -->
+      <path d="M27 28 L27 8 L18 20 L18 28 Z" fill="url(#mR)"/>
+      <!-- M peaks -->
+      <path d="M9 8 L13.5 15 L18 8 L22.5 15 L27 8" stroke="url(#mL)" stroke-width="0" fill="none"/>
+    </svg>
+    <div class="logo-text">
+      <div class="logo-name"><span class="s">MADAR</span> <span class="p">A.I.</span></div>
+      <div class="logo-sub">— Artificial Intelligence —</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      الرئيسية
+      <span class="nav-badge hidden" id="nav-badge-dash">0</span>
+    </div>
+    <div class="nav-item" data-view="kanban">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="13" rx="1"/><rect x="17" y="3" width="5" height="9" rx="1"/></svg>
+      البايبلاين
+    </div>
+    <div class="nav-item" data-view="table">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      القائمة
+    </div>
+    <div class="nav-item" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      التحليلات
+    </div>
+    <div class="nav-item" data-view="sales">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      أدوات البيع
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button onclick="exportJSON()">📤 JSON</button>
+    <button onclick="document.getElementById('importFile').click()">📥 JSON</button>
+    <button onclick="document.getElementById('importCSVFile').click()" style="background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.25);color:#86efac">📊 استيراد CSV</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+    <input type="file" id="importCSVFile" accept=".csv,.txt" style="display:none" onchange="importCSV(this)">
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- ── DASHBOARD VIEW ── -->
+  <section class="view active" id="view-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">لوحة التحكم</div>
+        <div class="page-subtitle" id="today-date"></div>
+      </div>
+      <button class="btn-add" onclick="openAddEditModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        إضافة عميل
+      </button>
+    </div>
+    <div id="dash-alerts"></div>
+    <div class="stats-row" id="dash-stats"></div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-title">توزيع المراحل</div>
+        <div class="chart-wrap"><canvas id="funnelChart"></canvas></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">آخر النشاطات</div>
+        <div class="activity-list" id="activity-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── KANBAN VIEW ── -->
+  <section class="view" id="view-kanban">
+    <div class="page-header">
+      <div>
+        <div class="page-title">البايبلاين</div>
+        <div class="page-subtitle">اسحب البطاقات لتغيير المرحلة</div>
+      </div>
+      <button class="btn-add" onclick="openAddEditModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        إضافة عميل
+      </button>
+    </div>
+    <div class="kanban-wrap" id="kanban-wrap"></div>
+  </section>
+
+  <!-- ── TABLE VIEW ── -->
+  <section class="view" id="view-table">
+    <div class="page-header">
+      <div>
+        <div class="page-title">قائمة العملاء</div>
+        <div class="page-subtitle" id="table-count"></div>
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <button class="btn-outline" onclick="exportCSV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          CSV
+        </button>
+        <button class="btn-add" onclick="openAddEditModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          إضافة عميل
+        </button>
+      </div>
+    </div>
+    <div class="table-toolbar">
+      <input type="search" class="search-input" id="table-search" placeholder="ابحث باسم الشركة أو الرقم..." oninput="renderTable()">
+      <select class="filter-select" id="table-stage-filter" onchange="renderTable()">
+        <option value="">كل المراحل</option>
+      </select>
+      <select class="filter-select" id="table-sort" onchange="renderTable()">
+        <option value="created_at">الأحدث</option>
+        <option value="follow_up_date">تاريخ المتابعة</option>
+        <option value="deal_amount">قيمة الصفقة</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الشركة</th>
+            <th>الجوال</th>
+            <th>المرحلة</th>
+            <th>المتابعة</th>
+            <th>قيمة الصفقة</th>
+            <th>سعر البيع</th>
+            <th>الربح</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div id="table-empty" class="empty-state hidden">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <p>لا توجد نتائج</p>
+        <button class="btn-add" onclick="openAddEditModal()">+ إضافة أول عميل</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ANALYTICS VIEW ── -->
+  <section class="view" id="view-analytics">
+    <div class="page-header">
+      <div class="page-title">التحليلات</div>
+    </div>
+    <div class="analytics-wrap">
+      <div class="analytics-stats-grid" id="analytics-stats"></div>
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <div class="analytics-card-title">معدل الإغلاق</div>
+          <div class="analytics-chart-wrap"><canvas id="donutChart"></canvas></div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-card-title">توزيع المراحل</div>
+          <div class="analytics-chart-wrap"><canvas id="stageChart"></canvas></div>
+        </div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-card-title">الصفقات الشهرية (آخر 6 أشهر)</div>
+        <div style="position:relative;height:200px"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SALES TOOLS VIEW ── -->
+  <section class="view" id="view-sales">
+    <div class="page-header">
+      <div>
+        <div class="page-title">أدوات البيع</div>
+        <div class="page-subtitle">الباقات · السيلز بيتش · إيميل التواصل</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="sales-tabs">
+      <button class="sales-tab active" data-tab="packages">📦 باقاتنا</button>
+      <button class="sales-tab" data-tab="pitch">🎯 Sales Pitch</button>
+      <button class="sales-tab" data-tab="email">✉️ Outreach Email</button>
+    </div>
+
+    <!-- ── PACKAGES TAB ── -->
+    <div class="sales-panel active" id="tab-packages">
+      <div class="sales-toolbar">
+        <div style="font-size:.82rem;color:var(--text-secondary)">أضف وعدّل باقات MADAR A.I. — تظهر في السيلز بيتش والإيميل تلقائياً</div>
+        <button class="btn-add" onclick="openPackageModal()">+ إضافة باقة</button>
+      </div>
+      <div class="packages-grid" id="packages-grid"></div>
+    </div>
+
+    <!-- ── PITCH TAB ── -->
+    <div class="sales-panel" id="tab-pitch">
+      <div class="pitch-wrap">
+        <div class="pitch-controls">
+          <select class="filter-select" id="pitch-lead-select" onchange="renderPitch()">
+            <option value="">— بدون عميل محدد —</option>
+          </select>
+          <button class="btn-outline" onclick="copyPitch()">📋 نسخ النص</button>
+          <button class="btn-outline" onclick="resetPitch()">↺ إعادة تعيين</button>
+        </div>
+        <div class="pitch-editor-wrap">
+          <div class="pitch-label">نص السيلز بيتش (قابل للتعديل)</div>
+          <textarea class="pitch-textarea" id="pitch-textarea" oninput="savePitchTemplate()"></textarea>
+        </div>
+        <div class="pitch-preview-wrap">
+          <div class="pitch-label">معاينة (مع بيانات العميل)</div>
+          <div class="pitch-preview" id="pitch-preview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EMAIL TAB ── -->
+    <div class="sales-panel" id="tab-email">
+      <div class="pitch-wrap">
+        <div class="pitch-controls">
+          <select class="filter-select" id="email-lead-select" onchange="renderEmail()">
+            <option value="">— بدون عميل محدد —</option>
+          </select>
+          <select class="filter-select" id="email-lang" onchange="renderEmail()">
+            <option value="ar">عربي</option>
+            <option value="en">English</option>
+          </select>
+          <button class="btn-outline" onclick="copyEmail()">📋 نسخ</button>
+          <button class="btn-outline" onclick="resetEmail()">↺ إعادة تعيين</button>
+        </div>
+        <div class="pitch-editor-wrap">
+          <div class="pitch-label">قالب الإيميل (قابل للتعديل)</div>
+          <textarea class="pitch-textarea" id="email-textarea" oninput="saveEmailTemplate()"></textarea>
+        </div>
+        <div class="pitch-preview-wrap">
+          <div class="pitch-label">معاينة</div>
+          <div class="pitch-preview" id="email-preview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══ PACKAGE MODAL ══ -->
+<div class="modal-overlay" id="pkg-modal-overlay" onclick="if(event.target===this)closePkgModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="pkg-modal-title">إضافة باقة جديدة</div>
+      <button class="modal-close" onclick="closePkgModal()">✕</button>
+    </div>
+    <form onsubmit="savePackage(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">اسم الباقة *</label>
+          <input type="text" class="form-input" id="pkg-name" placeholder="باقة الأساسية" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">السعر (ر.س) *</label>
+          <input type="number" class="form-input" id="pkg-price" placeholder="5000" min="0" required>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">الوصف</label>
+          <input type="text" class="form-input" id="pkg-desc" placeholder="مناسبة للعيادات الصغيرة">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">المميزات (سطر لكل ميزة)</label>
+          <textarea class="form-input" id="pkg-features" rows="5" placeholder="نظام إدارة المواعيد&#10;تكامل واتساب&#10;تقارير شهرية&#10;دعم فني 24/7"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">لون الباقة</label>
+          <select class="form-input" id="pkg-color">
+            <option value="silver">فضي</option>
+            <option value="purple">بنفسجي</option>
+            <option value="gold">ذهبي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">مدة العقد</label>
+          <input type="text" class="form-input" id="pkg-duration" placeholder="12 شهر">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closePkgModal()">إلغاء</button>
+        <button type="submit" class="btn-save">💾 حفظ الباقة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-items">
+    <div class="bottom-nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      الرئيسية
+      <span class="bottom-badge hidden" id="bottom-badge-dash">0</span>
+    </div>
+    <div class="bottom-nav-item" data-view="kanban">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="13" rx="1"/><rect x="17" y="3" width="5" height="9" rx="1"/></svg>
+      البايبلاين
+    </div>
+    <div class="bottom-nav-item" data-view="table">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      القائمة
+    </div>
+    <div class="bottom-nav-item" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      التحليلات
+    </div>
+    <div class="bottom-nav-item" data-view="sales">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      البيع
+    </div>
+  </div>
+</nav>
+
+<!-- ══ ADD/EDIT MODAL ══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">إضافة عميل جديد</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <form id="lead-form" onsubmit="saveLead(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">اسم الشركة / العيادة *</label>
+          <input type="text" class="form-input" id="f-company" placeholder="مركز رؤية الطبي" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال *</label>
+          <input type="tel" class="form-input" id="f-phone" placeholder="05xxxxxxxx" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الواتساب</label>
+          <input type="tel" class="form-input" id="f-whatsapp" placeholder="نفس الجوال إن تُرك فارغاً">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">البريد الإلكتروني</label>
+          <input type="email" class="form-input" id="f-email" placeholder="info@example.com">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">المرحلة *</label>
+          <select class="form-input" id="f-stage" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">قيمة الصفقة (ر.س)</label>
+          <input type="number" class="form-input" id="f-deal-amount" placeholder="0" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">سعر البيع الفعلي (ر.س)</label>
+          <input type="number" class="form-input" id="f-price-sold" placeholder="0" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاريخ بداية التواصل</label>
+          <input type="date" class="form-input" id="f-start-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">تاريخ المتابعة</label>
+          <input type="date" class="form-input" id="f-follow-up">
+        </div>
+        <div class="form-group full">
+          <div class="toggle-row">
+            <span class="toggle-label">لم يرد على التواصل</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="f-no-response">
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">ملاحظات</label>
+          <textarea class="form-input" id="f-notes" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeModal()">إلغاء</button>
+        <button type="submit" class="btn-save">💾 حفظ العميل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══ DETAIL DRAWER ══ -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="handleDrawerOverlayClick(event)">
+  <div class="drawer" id="drawer-box">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-name" id="drawer-name"></div>
+        <div id="drawer-stage-badge" style="margin-top:.4rem"></div>
+      </div>
+      <button class="modal-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-section-title">معلومات التواصل</div>
+        <div class="detail-grid" id="drawer-details"></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">الأرقام المالية</div>
+        <div class="detail-grid" id="drawer-financials"></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">تغيير المرحلة</div>
+        <div class="stage-pills" id="drawer-stage-pills"></div>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-section-title">السجل</div>
+        <div class="timeline" id="drawer-timeline"></div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn-wa" id="drawer-wa-btn" onclick="openWA()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.997 0C5.373 0 0 5.373 0 11.997c0 2.117.554 4.103 1.523 5.825L0 24l6.335-1.507A11.956 11.956 0 0011.997 24C18.621 24 24 18.627 24 11.997 24 5.373 18.621 0 11.997 0zm0 21.818a9.817 9.817 0 01-5.007-1.371l-.359-.213-3.728.888.928-3.637-.234-.374a9.833 9.833 0 01-1.5-5.114c0-5.42 4.41-9.83 9.9-9.83 5.42 0 9.83 4.41 9.83 9.83 0 5.42-4.41 9.821-9.83 9.821z"/></svg>
+        واتساب
+      </button>
+      <button class="btn-edit-lead" onclick="editCurrentLead()">✏️ تعديل</button>
+      <button class="btn-del-lead" onclick="deleteCurrentLead()">🗑️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM DIALOG ══ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirm-title">تأكيد الحذف</div>
+    <div class="confirm-msg" id="confirm-msg">هل تريد حذف هذا العميل نهائياً؟</div>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" id="confirm-cancel">إلغاء</button>
+      <button class="btn-confirm-ok" id="confirm-ok">حذف</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════
+const STAGES = [
+  { key: 'new_lead',        labelEN: 'New Lead',       labelAR: 'جديد',         color: '#888888', bg: 'rgba(136,136,136,.15)' },
+  { key: 'contacted',       labelEN: 'Contacted',      labelAR: 'تم التواصل',   color: '#C8C8C8', bg: 'rgba(200,200,200,.15)' },
+  { key: 'qualified',       labelEN: 'Qualified',      labelAR: 'مؤهل',         color: '#7B2FBE', bg: 'rgba(123,47,190,.2)'   },
+  { key: 'meeting_booked',  labelEN: 'Meeting Booked', labelAR: 'موعد محجوز',   color: '#A855F7', bg: 'rgba(168,85,247,.2)'   },
+  { key: 'demo_done',       labelEN: 'Demo Done',      labelAR: 'تم العرض',     color: '#C084FC', bg: 'rgba(192,132,252,.2)'  },
+  { key: 'interested',      labelEN: 'Interested',     labelAR: 'مهتم',         color: '#F59E0B', bg: 'rgba(245,158,11,.2)'   },
+  { key: 'proposal_sent',   labelEN: 'Proposal Sent',  labelAR: 'عرض أُرسل',   color: '#3B82F6', bg: 'rgba(59,130,246,.2)'   },
+  { key: 'negotiation',     labelEN: 'Negotiation',    labelAR: 'تفاوض',        color: '#F97316', bg: 'rgba(249,115,22,.2)'   },
+  { key: 'closing',         labelEN: 'Closing',        labelAR: 'إغلاق',        color: '#EAB308', bg: 'rgba(234,179,8,.2)'    },
+  { key: 'won',             labelEN: 'Won ✅',          labelAR: 'تم البيع',     color: '#22C55E', bg: 'rgba(34,197,94,.2)'    },
+  { key: 'lost',            labelEN: 'Lost ❌',         labelAR: 'خسارة',        color: '#EF4444', bg: 'rgba(239,68,68,.2)'    },
+];
+const STAGE_MAP = Object.fromEntries(STAGES.map(s => [s.key, s]));
+const LS_KEY = 'madar_crm_leads';
+const SAR = v => new Intl.NumberFormat('ar-SA', { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }).format(v || 0);
+const dateAR = d => d ? new Intl.DateTimeFormat('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(d)) : '—';
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const uuid = () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+// ══════════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════════
+let leads = [];
+let chartInstances = {};
+
+function loadLeads() {
+  try { leads = JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { leads = []; }
+  if (!leads.length) { leads = buildSampleData(); saveLeads(); }
+}
+function saveLeads() {
+  localStorage.setItem(LS_KEY, JSON.stringify(leads));
+}
+function buildSampleData() {
+  const t = todayISO();
+  const d = (days) => { const dt = new Date(); dt.setDate(dt.getDate() + days); return dt.toISOString().slice(0,10); };
+  return [
+    { id: uuid(), company_name: 'عيادة الأسنان الذهبية', stage: 'new_lead',       contact_phone: '0501234567', contact_whatsapp: '', contact_email: '', start_date: d(-5), follow_up_date: t,    no_response: false, notes: '', deal_amount: 15000, price_sold: 0,     history: [{ stage: 'new_lead',      timestamp: new Date(Date.now()-5*864e5).toISOString() }], created_at: new Date(Date.now()-5*864e5).toISOString(), updated_at: new Date(Date.now()-5*864e5).toISOString() },
+    { id: uuid(), company_name: 'مركز رؤية الطبي',       stage: 'contacted',      contact_phone: '0552345678', contact_whatsapp: '', contact_email: '', start_date: d(-8), follow_up_date: d(-1), no_response: true,  notes: 'لم يرد على 3 مكالمات', deal_amount: 22000, price_sold: 0, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-8*864e5).toISOString() }, { stage: 'contacted', timestamp: new Date(Date.now()-6*864e5).toISOString() }], created_at: new Date(Date.now()-8*864e5).toISOString(), updated_at: new Date(Date.now()-4*864e5).toISOString() },
+    { id: uuid(), company_name: 'عيادة النور للأطفال',    stage: 'qualified',      contact_phone: '0503456789', contact_whatsapp: '', contact_email: 'alnoor@clinic.sa', start_date: d(-12), follow_up_date: d(1), no_response: false, notes: '', deal_amount: 18500, price_sold: 0, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-12*864e5).toISOString() }, { stage: 'qualified', timestamp: new Date(Date.now()-3*864e5).toISOString() }], created_at: new Date(Date.now()-12*864e5).toISOString(), updated_at: new Date(Date.now()-3*864e5).toISOString() },
+    { id: uuid(), company_name: 'مركز الحياة التجميلي',  stage: 'meeting_booked', contact_phone: '0554567890', contact_whatsapp: '0554567890', contact_email: '', start_date: d(-10), follow_up_date: t, no_response: false, notes: 'موعد الغد الساعة 3 عصراً', deal_amount: 30000, price_sold: 0, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-10*864e5).toISOString() }, { stage: 'meeting_booked', timestamp: new Date(Date.now()-2*864e5).toISOString() }], created_at: new Date(Date.now()-10*864e5).toISOString(), updated_at: new Date(Date.now()-2*864e5).toISOString() },
+    { id: uuid(), company_name: 'عيادة سمايل كلينيك',    stage: 'demo_done',      contact_phone: '0505678901', contact_whatsapp: '', contact_email: '', start_date: d(-20), follow_up_date: d(3), no_response: false, notes: 'العرض نجح، ينتظر الموافقة', deal_amount: 25000, price_sold: 0, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-20*864e5).toISOString() }, { stage: 'demo_done', timestamp: new Date(Date.now()-5*864e5).toISOString() }], created_at: new Date(Date.now()-20*864e5).toISOString(), updated_at: new Date(Date.now()-5*864e5).toISOString() },
+    { id: uuid(), company_name: 'مستشفى الرازي الخاص',   stage: 'proposal_sent',  contact_phone: '0556789012', contact_whatsapp: '0556789012', contact_email: 'info@razi.sa', start_date: d(-30), follow_up_date: d(3), no_response: false, notes: '', deal_amount: 85000, price_sold: 0, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-30*864e5).toISOString() }, { stage: 'proposal_sent', timestamp: new Date(Date.now()-7*864e5).toISOString() }], created_at: new Date(Date.now()-30*864e5).toISOString(), updated_at: new Date(Date.now()-7*864e5).toISOString() },
+    { id: uuid(), company_name: 'مركز دلتا للتجميل',     stage: 'won',            contact_phone: '0507890123', contact_whatsapp: '', contact_email: '', start_date: d(-45), follow_up_date: null, no_response: false, notes: 'عميل ممتاز', deal_amount: 40000, price_sold: 42000, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-45*864e5).toISOString() }, { stage: 'won', timestamp: new Date(Date.now()-10*864e5).toISOString() }], created_at: new Date(Date.now()-45*864e5).toISOString(), updated_at: new Date(Date.now()-10*864e5).toISOString() },
+    { id: uuid(), company_name: 'عيادة الفجر للأسنان',   stage: 'lost',           contact_phone: '0558901234', contact_whatsapp: '', contact_email: '', start_date: d(-60), follow_up_date: null, no_response: false, notes: 'اختار منافس آخر', deal_amount: 20000, price_sold: 0, history: [{ stage: 'new_lead', timestamp: new Date(Date.now()-60*864e5).toISOString() }, { stage: 'lost', timestamp: new Date(Date.now()-15*864e5).toISOString() }], created_at: new Date(Date.now()-60*864e5).toISOString(), updated_at: new Date(Date.now()-15*864e5).toISOString() },
+  ];
+}
+
+// ══════════════════════════════════════════════
+// ALERTS
+// ══════════════════════════════════════════════
+function computeAlerts() {
+  const today = todayISO();
+  const threeDaysAgo = new Date(Date.now() - 3 * 864e5).toISOString();
+  const active = leads.filter(l => l.stage !== 'won' && l.stage !== 'lost');
+  return {
+    todayFollowUps:  active.filter(l => l.follow_up_date === today),
+    overdueFollowUps: active.filter(l => l.follow_up_date && l.follow_up_date < today),
+    noResponseOld:   active.filter(l => l.no_response && l.updated_at < threeDaysAgo),
+    closingSoon:     leads.filter(l => l.stage === 'closing'),
+  };
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+let currentView = 'dashboard';
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.view === view);
+  });
+  if (view === 'dashboard')  renderDashboard();
+  if (view === 'kanban')     renderKanban();
+  if (view === 'table')      renderTable();
+  if (view === 'analytics')  renderAnalytics();
+  if (view === 'sales')      renderSalesTools();
+}
+document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(el => {
+  el.addEventListener('click', () => switchView(el.dataset.view));
+});
+
+// ══════════════════════════════════════════════
+// RENDER DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  // Date
+  document.getElementById('today-date').textContent =
+    new Intl.DateTimeFormat('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+
+  const alerts = computeAlerts();
+  const totalAlert = alerts.todayFollowUps.length + alerts.noResponseOld.length;
+
+  // Nav badges
+  ['nav-badge-dash', 'bottom-badge-dash'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (totalAlert > 0) { el.textContent = totalAlert; el.classList.remove('hidden'); }
+    else el.classList.add('hidden');
+  });
+
+  // Alert bars
+  const alertDiv = document.getElementById('dash-alerts');
+  let alertHtml = '';
+  if (alerts.todayFollowUps.length)
+    alertHtml += `<div class="alert-bar danger">🔔 <strong>متابعات اليوم:</strong> <span class="alert-pill">${alerts.todayFollowUps.length} عملاء</span> ${alerts.todayFollowUps.map(l => l.company_name).join(' · ')}</div>`;
+  if (alerts.noResponseOld.length)
+    alertHtml += `<div class="alert-bar warning" style="margin-top:.5rem">⚠️ <strong>بدون رد +3 أيام:</strong> <span class="alert-pill">${alerts.noResponseOld.length} عملاء</span> ${alerts.noResponseOld.map(l => l.company_name).join(' · ')}</div>`;
+  if (alerts.closingSoon.length)
+    alertHtml += `<div class="alert-bar success" style="margin-top:.5rem">🎯 <strong>في مرحلة الإغلاق:</strong> <span class="alert-pill">${alerts.closingSoon.length} صفقات</span></div>`;
+  alertDiv.innerHTML = alertHtml;
+
+  // Stats
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const wonMonth  = leads.filter(l => l.stage === 'won'  && l.updated_at?.startsWith(thisMonth));
+  const lostMonth = leads.filter(l => l.stage === 'lost' && l.updated_at?.startsWith(thisMonth));
+  const totalWon  = leads.filter(l => l.stage === 'won').length;
+  const totalAll  = leads.filter(l => l.stage === 'won' || l.stage === 'lost').length;
+  const winRate   = totalAll ? Math.round(totalWon / totalAll * 100) : 0;
+  const pipelineVal = leads.filter(l => !['won','lost'].includes(l.stage)).reduce((s,l) => s + (l.deal_amount||0), 0);
+  const totalProfit = leads.filter(l => l.stage === 'won').reduce((s,l) => s + ((l.price_sold||0)-(l.deal_amount||0)), 0);
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">إجمالي العملاء</div><div class="stat-value purple">${leads.length}</div></div>
+    <div class="stat-card"><div class="stat-label">تم البيع هذا الشهر</div><div class="stat-value green">${wonMonth.length}</div></div>
+    <div class="stat-card"><div class="stat-label">خسارة هذا الشهر</div><div class="stat-value red">${lostMonth.length}</div></div>
+    <div class="stat-card"><div class="stat-label">معدل الإغلاق</div><div class="stat-value">${winRate}%</div></div>
+    <div class="stat-card"><div class="stat-label">قيمة البايبلاين</div><div class="stat-value" style="font-size:1rem">${SAR(pipelineVal)}</div></div>
+    <div class="stat-card"><div class="stat-label">إجمالي الربح</div><div class="stat-value ${totalProfit>=0?'green':'red'}" style="font-size:1rem">${SAR(totalProfit)}</div></div>
+  `;
+
+  // Funnel chart
+  destroyChart('funnelChart');
+  const ctx = document.getElementById('funnelChart').getContext('2d');
+  const counts = STAGES.map(s => leads.filter(l => l.stage === s.key).length);
+  chartInstances['funnelChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: STAGES.map(s => s.labelAR),
+      datasets: [{ data: counts, backgroundColor: STAGES.map(s => s.bg.replace(')',',0.8)').replace('rgba','rgba')), borderColor: STAGES.map(s => s.color), borderWidth: 1, borderRadius: 4 }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#666', stepSize: 1 } },
+        y: { grid: { display: false }, ticks: { color: '#aaa', font: { family: 'Inter', size: 11 } } }
+      }
+    }
+  });
+
+  // Recent activity
+  const recent = [...leads].sort((a,b) => new Date(b.updated_at)-new Date(a.updated_at)).slice(0,5);
+  document.getElementById('activity-list').innerHTML = recent.length
+    ? recent.map(l => {
+        const s = STAGE_MAP[l.stage];
+        return `<div class="activity-item" onclick="openDetailDrawer('${l.id}')">
+          <div class="activity-name">${l.company_name}</div>
+          <span class="stage-badge" style="background:${s.bg};color:${s.color}">${s.labelAR}</span>
+          <div class="activity-meta">${dateAR(l.updated_at?.slice(0,10))}</div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state"><p>لا توجد نشاطات بعد</p></div>';
+}
+
+// ══════════════════════════════════════════════
+// RENDER KANBAN
+// ══════════════════════════════════════════════
+function renderKanban() {
+  const wrap = document.getElementById('kanban-wrap');
+  wrap.innerHTML = STAGES.map(stage => {
+    const stageLeads = leads.filter(l => l.stage === stage.key);
+    const cards = stageLeads.length
+      ? stageLeads.map(l => buildLeadCard(l)).join('')
+      : `<div style="font-size:.72rem;color:var(--text-muted);text-align:center;padding:.75rem">لا يوجد</div>`;
+    const extraClass = stage.key === 'won' ? ' won' : stage.key === 'lost' ? ' lost' : '';
+    return `
+      <div class="kanban-col${extraClass}" data-stage="${stage.key}">
+        <div class="kanban-col-header" style="color:${stage.color}">
+          <span>${stage.labelAR}</span>
+          <span class="col-count">${stageLeads.length}</span>
+        </div>
+        <div class="kanban-col-body"
+          ondragover="handleDragOver(event)"
+          ondragleave="handleDragLeave(event)"
+          ondrop="handleDrop(event,'${stage.key}')"
+          data-stage="${stage.key}">
+          ${cards}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function buildLeadCard(l) {
+  const today = todayISO();
+  const profit = (l.price_sold||0) - (l.deal_amount||0);
+  let followBadge = '';
+  if (l.follow_up_date) {
+    if (l.follow_up_date < today) followBadge = `<span class="badge-overdue">متأخر</span>`;
+    else if (l.follow_up_date === today) followBadge = `<span class="badge-today">اليوم</span>`;
+  }
+  const noRespBadge = l.no_response ? `<span class="badge-no-response">بدون رد</span>` : '';
+  const amountBadge = l.deal_amount ? `<span class="lead-card-amount">${SAR(l.deal_amount)}</span>` : '';
+  const profitBadge = l.stage === 'won' && l.price_sold
+    ? `<span class="lead-card-profit ${profit>=0?'pos':'neg'}">${profit>=0?'+':''}${SAR(profit)}</span>` : '';
+  const phone = l.contact_whatsapp || l.contact_phone;
+  const waNum = formatWANumber(phone);
+  return `
+    <div class="lead-card" draggable="true"
+      ondragstart="handleDragStart(event,'${l.id}')"
+      onclick="openDetailDrawer('${l.id}')">
+      <div class="lead-card-name">${l.company_name}</div>
+      <div class="lead-card-phone">
+        <button class="wa-btn" onclick="event.stopPropagation();window.open('https://wa.me/${waNum}','_blank')" title="واتساب">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.997 0C5.373 0 0 5.373 0 11.997c0 2.117.554 4.103 1.523 5.825L0 24l6.335-1.507A11.956 11.956 0 0011.997 24C18.621 24 24 18.627 24 11.997 24 5.373 18.621 0 11.997 0zm0 21.818a9.817 9.817 0 01-5.007-1.371l-.359-.213-3.728.888.928-3.637-.234-.374a9.833 9.833 0 01-1.5-5.114c0-5.42 4.41-9.83 9.9-9.83 5.42 0 9.83 4.41 9.83 9.83 0 5.42-4.41 9.821-9.83 9.821z"/></svg>
+        </button>
+        <span>${l.contact_phone}</span>
+      </div>
+      <div class="lead-card-footer">
+        ${followBadge}${noRespBadge}${amountBadge}${profitBadge}
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// DRAG & DROP
+// ══════════════════════════════════════════════
+let dragLeadId = null;
+function handleDragStart(e, id) { dragLeadId = id; e.dataTransfer.effectAllowed = 'move'; }
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleDrop(e, stage) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!dragLeadId) return;
+  const lead = leads.find(l => l.id === dragLeadId);
+  if (lead && lead.stage !== stage) {
+    lead.stage = stage;
+    lead.updated_at = new Date().toISOString();
+    if (!lead.history) lead.history = [];
+    lead.history.push({ stage, timestamp: lead.updated_at });
+    saveLeads();
+    renderKanban();
+    if (currentView === 'dashboard') renderDashboard();
+  }
+  dragLeadId = null;
+}
+
+// ══════════════════════════════════════════════
+// RENDER TABLE
+// ══════════════════════════════════════════════
+function renderTable() {
+  // Populate stage filter
+  const stageFilter = document.getElementById('table-stage-filter');
+  if (stageFilter.options.length === 1) {
+    STAGES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.key; opt.textContent = `${s.labelAR} (${s.labelEN})`;
+      stageFilter.appendChild(opt);
+    });
+  }
+  const q = (document.getElementById('table-search').value || '').toLowerCase();
+  const stageF = document.getElementById('table-stage-filter').value;
+  const sortF = document.getElementById('table-sort').value;
+
+  let filtered = leads.filter(l => {
+    const matchQ = !q || l.company_name?.toLowerCase().includes(q) || l.contact_phone?.includes(q);
+    const matchS = !stageF || l.stage === stageF;
+    return matchQ && matchS;
+  });
+  filtered.sort((a,b) => {
+    if (sortF === 'follow_up_date') return (a.follow_up_date||'9') < (b.follow_up_date||'9') ? -1 : 1;
+    if (sortF === 'deal_amount') return (b.deal_amount||0) - (a.deal_amount||0);
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+
+  document.getElementById('table-count').textContent = `${filtered.length} عميل`;
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('table-empty');
+
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  const today = todayISO();
+  tbody.innerHTML = filtered.map(l => {
+    const s = STAGE_MAP[l.stage];
+    const profit = (l.price_sold||0) - (l.deal_amount||0);
+    const profitStr = l.price_sold ? `<span class="td-profit ${profit>=0?'pos':'neg'}">${profit>=0?'+':''}${SAR(profit)}</span>` : '<span style="color:var(--text-muted)">—</span>';
+    let fuStyle = '';
+    if (l.follow_up_date) { if (l.follow_up_date < today) fuStyle = 'color:var(--danger)'; else if (l.follow_up_date === today) fuStyle = 'color:var(--warning)'; }
+    const waNum = formatWANumber(l.contact_whatsapp || l.contact_phone);
+    return `<tr>
+      <td class="td-company">${l.company_name}${l.no_response ? ' <span class="badge-no-response">بدون رد</span>' : ''}</td>
+      <td class="td-phone">${l.contact_phone}</td>
+      <td><span class="stage-badge" style="background:${s.bg};color:${s.color}">${s.labelAR}</span></td>
+      <td style="${fuStyle};font-size:.78rem">${dateAR(l.follow_up_date)}</td>
+      <td class="td-amount">${l.deal_amount ? SAR(l.deal_amount) : '—'}</td>
+      <td class="td-amount">${l.price_sold ? SAR(l.price_sold) : '—'}</td>
+      <td>${profitStr}</td>
+      <td><div class="td-actions">
+        <button class="action-btn edit" onclick="openAddEditModal('${l.id}')" title="تعديل">✏️</button>
+        <button class="action-btn wa" onclick="window.open('https://wa.me/${waNum}','_blank')" title="واتساب">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.997 0C5.373 0 0 5.373 0 11.997c0 2.117.554 4.103 1.523 5.825L0 24l6.335-1.507A11.956 11.956 0 0011.997 24C18.621 24 24 18.627 24 11.997 24 5.373 18.621 0 11.997 0zm0 21.818a9.817 9.817 0 01-5.007-1.371l-.359-.213-3.728.888.928-3.637-.234-.374a9.833 9.833 0 01-1.5-5.114c0-5.42 4.41-9.83 9.9-9.83 5.42 0 9.83 4.41 9.83 9.83 0 5.42-4.41 9.821-9.83 9.821z"/></svg>
+        </button>
+        <button class="action-btn del" onclick="confirmDelete('${l.id}')" title="حذف">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER ANALYTICS
+// ══════════════════════════════════════════════
+function renderAnalytics() {
+  const won  = leads.filter(l => l.stage === 'won');
+  const lost = leads.filter(l => l.stage === 'lost');
+  const active = leads.filter(l => !['won','lost'].includes(l.stage));
+  const totalClosed = won.length + lost.length;
+  const winRate = totalClosed ? Math.round(won.length / totalClosed * 100) : 0;
+  const totalProfit = won.reduce((s,l) => s + ((l.price_sold||0)-(l.deal_amount||0)), 0);
+  const avgProfit = won.length ? Math.round(totalProfit / won.length) : 0;
+
+  // Avg days to close
+  const daysArr = won.filter(l => l.start_date && l.updated_at).map(l => {
+    const d = (new Date(l.updated_at) - new Date(l.start_date)) / 864e5;
+    return Math.max(0, Math.round(d));
+  });
+  const avgDays = daysArr.length ? Math.round(daysArr.reduce((a,b) => a+b,0) / daysArr.length) : 0;
+
+  // Best month by profit
+  const monthProfit = {};
+  won.forEach(l => {
+    const m = (l.updated_at||'').slice(0,7);
+    if (!m) return;
+    monthProfit[m] = (monthProfit[m]||0) + ((l.price_sold||0)-(l.deal_amount||0));
+  });
+  const bestMonth = Object.entries(monthProfit).sort((a,b) => b[1]-a[1])[0];
+  const bestMonthLabel = bestMonth ? new Intl.DateTimeFormat('ar-SA',{year:'numeric',month:'long'}).format(new Date(bestMonth[0]+'-01')) : '—';
+
+  document.getElementById('analytics-stats').innerHTML = `
+    <div class="analytics-stat"><div class="analytics-stat-label">معدل الإغلاق</div><div class="analytics-stat-value text-purple">${winRate}%</div></div>
+    <div class="analytics-stat"><div class="analytics-stat-label">إجمالي الربح</div><div class="analytics-stat-value ${totalProfit>=0?'text-success':'text-danger'}" style="font-size:.95rem">${SAR(totalProfit)}</div></div>
+    <div class="analytics-stat"><div class="analytics-stat-label">متوسط الربح / صفقة</div><div class="analytics-stat-value ${avgProfit>=0?'text-success':'text-danger'}" style="font-size:.95rem">${SAR(avgProfit)}</div></div>
+    <div class="analytics-stat"><div class="analytics-stat-label">متوسط الإغلاق</div><div class="analytics-stat-value text-silver">${avgDays} يوم</div></div>
+    <div class="analytics-stat"><div class="analytics-stat-label">أفضل شهر</div><div class="analytics-stat-value text-silver" style="font-size:.85rem">${bestMonthLabel}</div></div>
+    <div class="analytics-stat"><div class="analytics-stat-label">صفقات نشطة</div><div class="analytics-stat-value text-purple">${active.length}</div></div>
+  `;
+
+  // Donut
+  destroyChart('donutChart');
+  chartInstances['donutChart'] = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['تم البيع', 'خسارة', 'نشط'],
+      datasets: [{ data: [won.length, lost.length, active.length], backgroundColor: ['#22C55E','#EF4444','#7B2FBE'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#999', font: { family: 'Inter', size: 11 }, padding: 12 } } }, cutout: '68%' }
+  });
+
+  // Stage bar
+  destroyChart('stageChart');
+  chartInstances['stageChart'] = new Chart(document.getElementById('stageChart'), {
+    type: 'bar',
+    data: {
+      labels: STAGES.map(s => s.labelAR),
+      datasets: [{ data: STAGES.map(s => leads.filter(l => l.stage===s.key).length), backgroundColor: STAGES.map(s => s.bg), borderColor: STAGES.map(s => s.color), borderWidth: 1, borderRadius: 4 }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#666', stepSize: 1 } }, y: { grid: { display: false }, ticks: { color: '#aaa', font: { size: 10 } } } } }
+  });
+
+  // Trend
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(); d.setMonth(d.getMonth() - i);
+    months.push(d.toISOString().slice(0,7));
+  }
+  destroyChart('trendChart');
+  chartInstances['trendChart'] = new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: months.map(m => new Intl.DateTimeFormat('ar-SA',{month:'short',year:'2-digit'}).format(new Date(m+'-01'))),
+      datasets: [
+        { label: 'عملاء جدد', data: months.map(m => leads.filter(l => l.created_at?.startsWith(m)).length), borderColor: '#A855F7', backgroundColor: 'rgba(168,85,247,.1)', tension: .4, fill: true, pointBackgroundColor: '#A855F7' },
+        { label: 'تم البيع',  data: months.map(m => leads.filter(l => l.stage==='won' && l.updated_at?.startsWith(m)).length), borderColor: '#22C55E', backgroundColor: 'rgba(34,197,94,.08)', tension: .4, fill: true, pointBackgroundColor: '#22C55E' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#999', font: { family: 'Inter', size: 11 } } } }, scales: { x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#666' } }, y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#666', stepSize: 1 } } } }
+  });
+}
+
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+// ══════════════════════════════════════════════
+// ADD / EDIT MODAL
+// ══════════════════════════════════════════════
+let editingLeadId = null;
+
+function openAddEditModal(leadId) {
+  editingLeadId = leadId || null;
+  const lead = leadId ? leads.find(l => l.id === leadId) : null;
+  document.getElementById('modal-title').textContent = lead ? 'تعديل بيانات العميل' : 'إضافة عميل جديد';
+
+  // Populate stage select
+  const sel = document.getElementById('f-stage');
+  sel.innerHTML = STAGES.map(s => `<option value="${s.key}" ${lead?.stage===s.key?'selected':''}>${s.labelAR} — ${s.labelEN}</option>`).join('');
+
+  // Fill form
+  document.getElementById('f-company').value    = lead?.company_name || '';
+  document.getElementById('f-phone').value      = lead?.contact_phone || '';
+  document.getElementById('f-whatsapp').value   = lead?.contact_whatsapp || '';
+  document.getElementById('f-email').value      = lead?.contact_email || '';
+  document.getElementById('f-start-date').value = lead?.start_date || todayISO();
+  document.getElementById('f-follow-up').value  = lead?.follow_up_date || '';
+  document.getElementById('f-no-response').checked = lead?.no_response || false;
+  document.getElementById('f-notes').value      = lead?.notes || '';
+  document.getElementById('f-deal-amount').value = lead?.deal_amount || '';
+  document.getElementById('f-price-sold').value  = lead?.price_sold || '';
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function saveLead(e) {
+  e.preventDefault();
+  const company = document.getElementById('f-company').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  if (!company || !phone) return;
+
+  const now = new Date().toISOString();
+  const stage = document.getElementById('f-stage').value;
+  const dealAmount = parseFloat(document.getElementById('f-deal-amount').value) || 0;
+  const priceSold  = parseFloat(document.getElementById('f-price-sold').value)  || 0;
+
+  if (editingLeadId) {
+    const lead = leads.find(l => l.id === editingLeadId);
+    const stageChanged = lead.stage !== stage;
+    lead.company_name      = company;
+    lead.contact_phone     = phone;
+    lead.contact_whatsapp  = document.getElementById('f-whatsapp').value.trim();
+    lead.contact_email     = document.getElementById('f-email').value.trim();
+    lead.stage             = stage;
+    lead.start_date        = document.getElementById('f-start-date').value;
+    lead.follow_up_date    = document.getElementById('f-follow-up').value || null;
+    lead.no_response       = document.getElementById('f-no-response').checked;
+    lead.notes             = document.getElementById('f-notes').value.trim();
+    lead.deal_amount       = dealAmount;
+    lead.price_sold        = priceSold;
+    lead.updated_at        = now;
+    if (stageChanged) { if (!lead.history) lead.history = []; lead.history.push({ stage, timestamp: now }); }
+  } else {
+    leads.unshift({
+      id: uuid(),
+      company_name:     company,
+      contact_phone:    phone,
+      contact_whatsapp: document.getElementById('f-whatsapp').value.trim(),
+      contact_email:    document.getElementById('f-email').value.trim(),
+      stage,
+      start_date:       document.getElementById('f-start-date').value,
+      follow_up_date:   document.getElementById('f-follow-up').value || null,
+      no_response:      document.getElementById('f-no-response').checked,
+      notes:            document.getElementById('f-notes').value.trim(),
+      deal_amount:      dealAmount,
+      price_sold:       priceSold,
+      history:          [{ stage, timestamp: now }],
+      created_at:       now,
+      updated_at:       now,
+    });
+  }
+
+  saveLeads();
+  closeModal();
+  refreshCurrentView();
+}
+
+// ══════════════════════════════════════════════
+// DETAIL DRAWER
+// ══════════════════════════════════════════════
+let drawerLeadId = null;
+
+function openDetailDrawer(id) {
+  drawerLeadId = id;
+  renderDrawer();
+  document.getElementById('drawer-overlay').classList.add('open');
+}
+
+function renderDrawer() {
+  const l = leads.find(x => x.id === drawerLeadId);
+  if (!l) return;
+  const s = STAGE_MAP[l.stage];
+  const profit = (l.price_sold||0) - (l.deal_amount||0);
+
+  document.getElementById('drawer-name').textContent = l.company_name;
+  document.getElementById('drawer-stage-badge').innerHTML =
+    `<span class="stage-badge" style="background:${s.bg};color:${s.color}">${s.labelAR} — ${s.labelEN}</span>`;
+
+  document.getElementById('drawer-details').innerHTML = `
+    <div class="detail-field"><div class="detail-field-label">الجوال</div><div class="detail-field-value">${l.contact_phone||'—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">الواتساب</div><div class="detail-field-value">${l.contact_whatsapp||l.contact_phone||'—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">البريد</div><div class="detail-field-value">${l.contact_email||'—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">بداية التواصل</div><div class="detail-field-value">${dateAR(l.start_date)}</div></div>
+    <div class="detail-field"><div class="detail-field-label">المتابعة</div><div class="detail-field-value">${dateAR(l.follow_up_date)}</div></div>
+    <div class="detail-field"><div class="detail-field-label">بدون رد</div><div class="detail-field-value">${l.no_response?'<span class="badge-no-response">نعم</span>':'لا'}</div></div>
+    ${l.notes ? `<div class="detail-field" style="grid-column:1/-1"><div class="detail-field-label">ملاحظات</div><div class="detail-field-value">${l.notes}</div></div>` : ''}
+  `;
+
+  document.getElementById('drawer-financials').innerHTML = `
+    <div class="detail-field"><div class="detail-field-label">قيمة الصفقة</div><div class="detail-field-value">${l.deal_amount ? SAR(l.deal_amount) : '—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">سعر البيع</div><div class="detail-field-value">${l.price_sold ? SAR(l.price_sold) : '—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">الربح / الخسارة</div>
+      <div class="detail-field-value ${profit>0?'text-success':profit<0?'text-danger':''}">
+        ${l.price_sold ? (profit>=0?'+':'')+SAR(profit) : '—'}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('drawer-stage-pills').innerHTML = STAGES.map(st =>
+    `<button class="stage-pill ${l.stage===st.key?'active':''}"
+      style="background:${st.bg};color:${st.color};border-color:${st.color}40"
+      onclick="changeLeadStage('${l.id}','${st.key}')">${st.labelAR}</button>`
+  ).join('');
+
+  const history = [...(l.history||[])].reverse();
+  document.getElementById('drawer-timeline').innerHTML = history.length
+    ? history.map(h => {
+        const hs = STAGE_MAP[h.stage];
+        return `<div class="timeline-item">
+          <div class="timeline-dot" style="background:${hs?.color||'#7B2FBE'}"></div>
+          <div class="timeline-content">
+            <div class="timeline-stage">${hs?.labelAR||h.stage}</div>
+            <div class="timeline-time">${new Intl.DateTimeFormat('ar-SA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(h.timestamp))}</div>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div style="color:var(--text-muted);font-size:.78rem">لا يوجد سجل</div>';
+}
+
+function closeDrawer() {
+  document.getElementById('drawer-overlay').classList.remove('open');
+  drawerLeadId = null;
+}
+function handleDrawerOverlayClick(e) {
+  if (e.target === document.getElementById('drawer-overlay')) closeDrawer();
+}
+function openWA() {
+  const l = leads.find(x => x.id === drawerLeadId);
+  if (!l) return;
+  window.open('https://wa.me/' + formatWANumber(l.contact_whatsapp||l.contact_phone), '_blank');
+}
+function editCurrentLead() {
+  const id = drawerLeadId;
+  closeDrawer();
+  openAddEditModal(id);
+}
+function deleteCurrentLead() {
+  confirmDelete(drawerLeadId, () => closeDrawer());
+}
+function changeLeadStage(id, stage) {
+  const lead = leads.find(l => l.id === id);
+  if (!lead || lead.stage === stage) return;
+  lead.stage = stage;
+  lead.updated_at = new Date().toISOString();
+  if (!lead.history) lead.history = [];
+  lead.history.push({ stage, timestamp: lead.updated_at });
+  saveLeads();
+  renderDrawer();
+  refreshCurrentView();
+}
+
+// ══════════════════════════════════════════════
+// CONFIRM DELETE
+// ══════════════════════════════════════════════
+function confirmDelete(id, afterCb) {
+  const overlay = document.getElementById('confirm-overlay');
+  const lead = leads.find(l => l.id === id);
+  document.getElementById('confirm-msg').textContent = `هل تريد حذف "${lead?.company_name}" نهائياً؟`;
+  overlay.classList.add('open');
+
+  const okBtn = document.getElementById('confirm-ok');
+  const cancelBtn = document.getElementById('confirm-cancel');
+  const doDelete = () => {
+    leads = leads.filter(l => l.id !== id);
+    saveLeads();
+    overlay.classList.remove('open');
+    okBtn.removeEventListener('click', doDelete);
+    cancelBtn.removeEventListener('click', doCancel);
+    if (afterCb) afterCb();
+    refreshCurrentView();
+  };
+  const doCancel = () => {
+    overlay.classList.remove('open');
+    okBtn.removeEventListener('click', doDelete);
+    cancelBtn.removeEventListener('click', doCancel);
+  };
+  okBtn.addEventListener('click', doDelete);
+  cancelBtn.addEventListener('click', doCancel);
+}
+
+// ══════════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════════
+function exportCSV() {
+  const headers = ['اسم الشركة','الجوال','الواتساب','البريد','المرحلة','تاريخ البداية','المتابعة','بدون رد','قيمة الصفقة','سعر البيع','الربح','ملاحظات'];
+  const rows = leads.map(l => {
+    const profit = (l.price_sold||0) - (l.deal_amount||0);
+    return [l.company_name, l.contact_phone, l.contact_whatsapp, l.contact_email,
+      STAGE_MAP[l.stage]?.labelAR, l.start_date, l.follow_up_date,
+      l.no_response?'نعم':'لا', l.deal_amount||0, l.price_sold||0, profit, l.notes]
+      .map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',');
+  });
+  const bom = '﻿';
+  const csv = bom + [headers.join(','), ...rows].join('\n');
+  downloadBlob(csv, `madar_crm_${todayISO()}.csv`, 'text/csv;charset=utf-8');
+}
+
+function exportJSON() {
+  downloadBlob(JSON.stringify(leads, null, 2), `madar_crm_backup_${todayISO()}.json`, 'application/json');
+}
+
+function importCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const text = e.target.result.replace(/^﻿/, ''); // strip BOM
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { alert('الملف فارغ أو لا يحتوي على بيانات'); return; }
+
+      // Parse header row — support quoted fields
+      const parseRow = row => {
+        const res = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < row.length; i++) {
+          const ch = row[i];
+          if (ch === '"') { inQ = !inQ; }
+          else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        res.push(cur.trim());
+        return res;
+      };
+
+      const headers = parseRow(lines[0]).map(h => h.replace(/"/g,'').toLowerCase().trim());
+
+      // Column name mapping (Arabic + English variants)
+      const colMap = {
+        company_name:     ['اسم الشركة','الشركة','العيادة','المركز','الاسم','company','name','company name','clinic'],
+        contact_phone:    ['الجوال','رقم الجوال','الهاتف','phone','mobile','contact phone','tel'],
+        contact_whatsapp: ['الواتساب','whatsapp','wa'],
+        contact_email:    ['البريد','البريد الإلكتروني','email','e-mail'],
+        stage:            ['المرحلة','stage','pipeline'],
+        deal_amount:      ['قيمة الصفقة','الصفقة','deal amount','deal','amount','القيمة'],
+        price_sold:       ['سعر البيع','البيع','price sold','sold price','price'],
+        follow_up_date:   ['تاريخ المتابعة','المتابعة','follow up','followup','follow_up'],
+        notes:            ['ملاحظات','ملاحظة','notes','note','comments'],
+        no_response:      ['بدون رد','لم يرد','no response','no_response'],
+      };
+
+      const findCol = field => {
+        const variants = colMap[field];
+        for (const v of variants) {
+          const idx = headers.findIndex(h => h === v || h.includes(v));
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      const colIdx = {};
+      Object.keys(colMap).forEach(f => { colIdx[f] = findCol(f); });
+
+      const stageAliases = {
+        'جديد':'new_lead','new lead':'new_lead','new_lead':'new_lead',
+        'تم التواصل':'contacted','contacted':'contacted',
+        'مؤهل':'qualified','qualified':'qualified',
+        'موعد محجوز':'meeting_booked','meeting booked':'meeting_booked','meeting_booked':'meeting_booked',
+        'تم العرض':'demo_done','demo done':'demo_done','demo_done':'demo_done',
+        'مهتم':'interested','interested':'interested',
+        'عرض أرسل':'proposal_sent','proposal sent':'proposal_sent','proposal_sent':'proposal_sent',
+        'تفاوض':'negotiation','negotiation':'negotiation',
+        'إغلاق':'closing','closing':'closing',
+        'تم البيع':'won','won':'won',
+        'خسارة':'lost','lost':'lost',
+      };
+
+      const now = new Date().toISOString();
+      const imported = [];
+      for (let i = 1; i < lines.length; i++) {
+        const row = parseRow(lines[i]).map(v => v.replace(/^"|"$/g,'').trim());
+        const get = field => colIdx[field] !== -1 ? (row[colIdx[field]] || '') : '';
+        const company = get('company_name');
+        const phone   = get('contact_phone');
+        if (!company && !phone) continue;
+
+        const rawStage = get('stage').toLowerCase();
+        const stage = stageAliases[rawStage] || 'new_lead';
+        const dealAmount = parseFloat(get('deal_amount').replace(/[,٬]/g,'')) || 0;
+        const priceSold  = parseFloat(get('price_sold').replace(/[,٬]/g,'')) || 0;
+        const noResp = ['نعم','yes','true','1'].includes(get('no_response').toLowerCase());
+
+        imported.push({
+          id: uuid(),
+          company_name:     company || 'بدون اسم',
+          contact_phone:    phone,
+          contact_whatsapp: get('contact_whatsapp'),
+          contact_email:    get('contact_email'),
+          stage,
+          deal_amount:      dealAmount,
+          price_sold:       priceSold,
+          follow_up_date:   get('follow_up_date') || null,
+          no_response:      noResp,
+          notes:            get('notes'),
+          history:          [{ stage, timestamp: now }],
+          created_at:       now,
+          updated_at:       now,
+        });
+      }
+
+      if (!imported.length) { alert('لم يتم إيجاد بيانات صالحة في الملف'); return; }
+
+      const msg = `تم إيجاد ${imported.length} عميل في الملف.\n\nاختر:\n- موافق = دمج مع البيانات الحالية\n- إلغاء = استبدال كل البيانات`;
+      if (confirm(msg)) {
+        const existingNames = new Set(leads.map(l => l.company_name.trim().toLowerCase()));
+        let added = 0, skipped = 0;
+        imported.forEach(l => {
+          if (existingNames.has(l.company_name.trim().toLowerCase())) skipped++;
+          else { leads.unshift(l); added++; }
+        });
+        saveLeads();
+        alert(`✅ تم استيراد ${added} عميل جديد${skipped ? `\n⚠️ تم تخطي ${skipped} مكرر` : ''}`);
+      } else {
+        leads = imported;
+        saveLeads();
+        alert(`✅ تم استيراد ${imported.length} عميل`);
+      }
+      refreshCurrentView();
+    } catch(err) { alert('خطأ في قراءة الملف: ' + err.message); }
+    input.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function importJSON(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('ملف غير صالح');
+      const msg = `تم إيجاد ${data.length} عميل. هل تريد الدمج مع البيانات الحالية (موافق) أو استبدالها (إلغاء)؟`;
+      if (confirm(msg)) {
+        const existingIds = new Set(leads.map(l => l.id));
+        data.forEach(l => { if (!existingIds.has(l.id)) leads.push(l); });
+      } else {
+        leads = data;
+      }
+      saveLeads();
+      refreshCurrentView();
+    } catch { alert('خطأ في قراءة الملف'); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function formatWANumber(phone) {
+  if (!phone) return '';
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('966')) return digits;
+  if (digits.startsWith('0'))   return '966' + digits.slice(1);
+  return '966' + digits;
+}
+
+function refreshCurrentView() {
+  if (currentView === 'dashboard')  renderDashboard();
+  if (currentView === 'kanban')     renderKanban();
+  if (currentView === 'table')      renderTable();
+  if (currentView === 'analytics')  renderAnalytics();
+  if (currentView === 'sales')      renderSalesTools();
+}
+
+// ══════════════════════════════════════════════
+// SALES TOOLS — PACKAGES
+// ══════════════════════════════════════════════
+const PKG_KEY   = 'madar_crm_packages';
+const PITCH_KEY = 'madar_crm_pitch';
+const EMAIL_KEY = 'madar_crm_email';
+
+let packages = [];
+let editingPkgId = null;
+
+const DEFAULT_PACKAGES = [
+  { id: uuid(), name: 'الباقة الأساسية', price: 4999, desc: 'مثالية للعيادات الصغيرة والمراكز الناشئة', color: 'silver', duration: '12 شهر',
+    features: ['نظام حجز المواعيد الذكي', 'تكامل واتساب تلقائي', 'تذكير المرضى', 'تقارير شهرية', 'دعم فني 24/7'] },
+  { id: uuid(), name: 'الباقة المتقدمة', price: 9999, desc: 'للمراكز المتوسطة التي تريد نمواً سريعاً', color: 'purple', duration: '12 شهر',
+    features: ['كل مزايا الأساسية', 'ذكاء اصطناعي لتحليل المرضى', 'لوحة تحكم متقدمة', 'تكامل مع أنظمة المحاسبة', 'مدير حساب مخصص', 'تدريب الفريق'] },
+  { id: uuid(), name: 'باقة المؤسسات', price: 19999, desc: 'للمستشفيات والمجموعات الطبية الكبرى', color: 'gold', duration: 'مخصص',
+    features: ['حلول مخصصة بالكامل', 'API كامل وتكاملات غير محدودة', 'نشر على السيرفر الخاص', 'SLA ضمان 99.9%', 'فريق دعم مخصص', 'تقارير BI متقدمة', 'تطوير ميزات حصرية'] },
+];
+
+const DEFAULT_PITCH = `مرحباً {{company_name}} 👋
+
+أنا {{sender}} من فريق MADAR A.I. — شركة سعودية متخصصة في الذكاء الاصطناعي لقطاع الرعاية الصحية.
+
+🎯 لماذا MADAR A.I.؟
+نساعد العيادات والمراكز الطبية على:
+• توفير ٧٠٪ من وقت الموظفين عبر الأتمتة الذكية
+• تقليل حالات الإلغاء والغياب بنسبة ٤٥٪
+• زيادة رضا المرضى وتحسين تجربتهم
+
+💡 ما نقدمه لكم:
+{{packages_summary}}
+
+🏆 نتائج حقيقية:
+عملاؤنا يحققون متوسط زيادة ٣٠٪ في الإيرادات خلال ٩٠ يوماً من التطبيق.
+
+📞 هل يمكننا تحديد موعد ٢٠ دقيقة لأريكم كيف يمكن لـ MADAR A.I. تحويل {{company_name}}؟
+
+مع التقدير،
+فريق MADAR A.I.
+🌐 madar.ai`;
+
+const DEFAULT_EMAIL_AR = `الموضوع: كيف يمكن لـ MADAR A.I. مضاعفة كفاءة {{company_name}} ✨
+
+السيد/السيدة المسؤول في {{company_name}}،
+
+تحية طيبة وبعد،
+
+أتواصل معكم من شركة **MADAR A.I.** — الشركة السعودية الرائدة في حلول الذكاء الاصطناعي لقطاع الرعاية الصحية.
+
+**لماذا نتواصل معكم؟**
+رصدنا أن مراكز طبية مماثلة لـ {{company_name}} تعاني من:
+• ضياع وقت الفريق في المهام اليدوية المتكررة
+• صعوبة إدارة المواعيد والمتابعات
+• نقص في البيانات والتحليلات لاتخاذ القرار
+
+**ما نقدمه:**
+{{packages_summary}}
+
+**نتائج موثقة:**
+- ٧٠٪ توفير في وقت الموظفين
+- ٤٥٪ تقليل في الإلغاءات
+- ٣٠٪ زيادة في الإيرادات خلال ٣ أشهر
+
+**الخطوة التالية:**
+نود تقديم عرض توضيحي مجاني لمدة ٢٠ دقيقة نُريكم فيه كيف ستبدو {{company_name}} بعد تطبيق منظومة MADAR A.I.
+
+للتواصل والحجز: {{contact}}
+
+مع فائق الاحترام،
+فريق MADAR A.I.
+الرياض، المملكة العربية السعودية
+🌐 madar.ai`;
+
+const DEFAULT_EMAIL_EN = `Subject: Transform {{company_name}} with AI — MADAR A.I. ✨
+
+Dear {{company_name}} Team,
+
+I'm reaching out from **MADAR A.I.** — Saudi Arabia's leading AI solutions company for healthcare providers.
+
+**Why we're contacting you:**
+Healthcare centers like {{company_name}} often face:
+• Staff time lost to repetitive manual tasks
+• Difficulty managing appointments and follow-ups
+• Lack of data-driven insights for decision making
+
+**Our Solutions:**
+{{packages_summary}}
+
+**Proven Results:**
+- 70% reduction in administrative workload
+- 45% decrease in no-shows and cancellations
+- 30% revenue increase within 90 days
+
+**Next Step:**
+We'd love to offer a free 20-minute demo to show you exactly how MADAR A.I. can transform {{company_name}}.
+
+Book your demo: {{contact}}
+
+Best regards,
+MADAR A.I. Team
+Riyadh, Saudi Arabia
+🌐 madar.ai`;
+
+function loadPackages() {
+  try { packages = JSON.parse(localStorage.getItem(PKG_KEY)) || []; } catch { packages = []; }
+  if (!packages.length) { packages = DEFAULT_PACKAGES; savePackages(); }
+}
+function savePackages() { localStorage.setItem(PKG_KEY, JSON.stringify(packages)); }
+
+function renderSalesTools() {
+  loadPackages();
+  // Tabs wiring (only once)
+  if (!document.getElementById('tab-packages')._tabsWired) {
+    document.querySelectorAll('.sales-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sales-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.sales-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'pitch') initPitch();
+        if (tab.dataset.tab === 'email') initEmail();
+      });
+    });
+    document.getElementById('tab-packages')._tabsWired = true;
+  }
+  renderPackages();
+}
+
+function renderPackages() {
+  const grid = document.getElementById('packages-grid');
+  if (!packages.length) {
+    grid.innerHTML = `<div class="pkg-empty"><div style="font-size:2.5rem">📦</div><p>لا توجد باقات بعد — أضف باقتك الأولى</p></div>`;
+    return;
+  }
+  grid.innerHTML = packages.map(p => `
+    <div class="pkg-card ${p.color}">
+      <div class="pkg-header">
+        <div class="pkg-name">${p.name}</div>
+        <div class="pkg-actions">
+          <button class="action-btn edit" onclick="openPackageModal('${p.id}')" title="تعديل">✏️</button>
+          <button class="action-btn del" onclick="deletePkg('${p.id}')" title="حذف">🗑️</button>
+        </div>
+      </div>
+      <div class="pkg-price">${SAR(p.price)} <span class="pkg-price-sub">/ ${p.duration||'سنة'}</span></div>
+      ${p.desc ? `<div class="pkg-desc">${p.desc}</div>` : ''}
+      <ul class="pkg-features">${(p.features||[]).map(f => `<li>${f}</li>`).join('')}</ul>
+    </div>
+  `).join('');
+}
+
+function openPackageModal(id) {
+  editingPkgId = id || null;
+  const p = id ? packages.find(x => x.id === id) : null;
+  document.getElementById('pkg-modal-title').textContent = p ? 'تعديل الباقة' : 'إضافة باقة جديدة';
+  document.getElementById('pkg-name').value     = p?.name || '';
+  document.getElementById('pkg-price').value    = p?.price || '';
+  document.getElementById('pkg-desc').value     = p?.desc || '';
+  document.getElementById('pkg-features').value = (p?.features||[]).join('\n');
+  document.getElementById('pkg-color').value    = p?.color || 'silver';
+  document.getElementById('pkg-duration').value = p?.duration || '12 شهر';
+  document.getElementById('pkg-modal-overlay').classList.add('open');
+}
+function closePkgModal() { document.getElementById('pkg-modal-overlay').classList.remove('open'); }
+
+function savePackage(e) {
+  e.preventDefault();
+  const features = document.getElementById('pkg-features').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if (editingPkgId) {
+    const p = packages.find(x => x.id === editingPkgId);
+    p.name = document.getElementById('pkg-name').value.trim();
+    p.price = parseFloat(document.getElementById('pkg-price').value) || 0;
+    p.desc  = document.getElementById('pkg-desc').value.trim();
+    p.features = features;
+    p.color    = document.getElementById('pkg-color').value;
+    p.duration = document.getElementById('pkg-duration').value.trim();
+  } else {
+    packages.push({ id: uuid(), name: document.getElementById('pkg-name').value.trim(), price: parseFloat(document.getElementById('pkg-price').value)||0, desc: document.getElementById('pkg-desc').value.trim(), features, color: document.getElementById('pkg-color').value, duration: document.getElementById('pkg-duration').value.trim() });
+  }
+  savePackages();
+  closePkgModal();
+  renderPackages();
+}
+
+function deletePkg(id) {
+  if (!confirm('هل تريد حذف هذه الباقة؟')) return;
+  packages = packages.filter(p => p.id !== id);
+  savePackages();
+  renderPackages();
+}
+
+// ══════════════════════════════════════════════
+// SALES PITCH
+// ══════════════════════════════════════════════
+function initPitch() {
+  const stored = localStorage.getItem(PITCH_KEY);
+  document.getElementById('pitch-textarea').value = stored || DEFAULT_PITCH;
+  populateLeadSelect('pitch-lead-select');
+  renderPitch();
+}
+
+function renderPitch() {
+  const template = document.getElementById('pitch-textarea').value;
+  const leadId = document.getElementById('pitch-lead-select').value;
+  const lead = leads.find(l => l.id === leadId);
+  const pkgSummary = packages.map(p => `  • ${p.name} — ${SAR(p.price)} / ${p.duration||'سنة'}`).join('\n');
+  let text = template
+    .replace(/\{\{company_name\}\}/g, lead?.company_name || '[اسم الشركة]')
+    .replace(/\{\{packages_summary\}\}/g, pkgSummary)
+    .replace(/\{\{sender\}\}/g, 'فريق MADAR A.I.')
+    .replace(/\{\{contact\}\}/g, lead?.contact_phone || '[رقم التواصل]');
+  document.getElementById('pitch-preview').textContent = text;
+}
+
+function savePitchTemplate() { localStorage.setItem(PITCH_KEY, document.getElementById('pitch-textarea').value); renderPitch(); }
+function resetPitch() { if (confirm('إعادة تعيين النص للقالب الافتراضي؟')) { localStorage.removeItem(PITCH_KEY); document.getElementById('pitch-textarea').value = DEFAULT_PITCH; renderPitch(); } }
+function copyPitch() { navigator.clipboard.writeText(document.getElementById('pitch-preview').textContent).then(() => alert('✅ تم النسخ!')); }
+
+// ══════════════════════════════════════════════
+// OUTREACH EMAIL
+// ══════════════════════════════════════════════
+function initEmail() {
+  const lang = document.getElementById('email-lang').value;
+  const key = EMAIL_KEY + '_' + lang;
+  const stored = localStorage.getItem(key);
+  document.getElementById('email-textarea').value = stored || (lang === 'en' ? DEFAULT_EMAIL_EN : DEFAULT_EMAIL_AR);
+  populateLeadSelect('email-lead-select');
+  renderEmail();
+}
+
+function renderEmail() {
+  const template = document.getElementById('email-textarea').value;
+  const leadId = document.getElementById('email-lead-select').value;
+  const lead = leads.find(l => l.id === leadId);
+  const pkgSummary = packages.map(p => `  • ${p.name} — ${SAR(p.price)} / ${p.duration||'سنة'}`).join('\n');
+  const text = template
+    .replace(/\{\{company_name\}\}/g, lead?.company_name || '[اسم الشركة]')
+    .replace(/\{\{packages_summary\}\}/g, pkgSummary)
+    .replace(/\{\{contact\}\}/g, lead?.contact_phone || '[رقم التواصل]');
+  document.getElementById('email-preview').textContent = text;
+}
+
+function saveEmailTemplate() {
+  const lang = document.getElementById('email-lang').value;
+  localStorage.setItem(EMAIL_KEY + '_' + lang, document.getElementById('email-textarea').value);
+  renderEmail();
+}
+function resetEmail() {
+  const lang = document.getElementById('email-lang').value;
+  if (!confirm('إعادة تعيين القالب الافتراضي؟')) return;
+  localStorage.removeItem(EMAIL_KEY + '_' + lang);
+  document.getElementById('email-textarea').value = lang === 'en' ? DEFAULT_EMAIL_EN : DEFAULT_EMAIL_AR;
+  renderEmail();
+}
+function copyEmail() { navigator.clipboard.writeText(document.getElementById('email-preview').textContent).then(() => alert('✅ تم النسخ!')); }
+
+document.getElementById('email-lang').addEventListener('change', initEmail);
+
+function populateLeadSelect(selectId) {
+  const sel = document.getElementById(selectId);
+  const current = sel.value;
+  sel.innerHTML = '<option value="">— بدون عميل محدد —</option>';
+  leads.filter(l => !['won','lost'].includes(l.stage)).forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l.id; opt.textContent = l.company_name;
+    sel.appendChild(opt);
+  });
+  if (current) sel.value = current;
+}
+
+// ══════════════════════════════════════════════
+// KEYBOARD
+// ══════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closeDrawer();
+    document.getElementById('confirm-overlay').classList.remove('open');
+  }
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadLeads();
+  switchView('dashboard');
+});
+</script>
+</body>
+</html>
