@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>مدار — الصندوق الموحّد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1e;--card:#121a30;--card2:#0e1528;--line:#1f2a48;--line2:#2a3760;
+  --text:#e8ecf8;--muted:#8e9ac0;--soft:#c3cbe8;
+  --brand:#3b5bfa;--brand-h:#2f4be0;--brand-soft:#1a2550;--brand-t:#a9b6ff;
+  --ok:#34d399;--ok-bg:#0f2a24;--ok-t:#6ee7b7;
+  --warn-bg:#2a2410;--warn-t:#fcd34d;
+  --bad-bg:#2c1416;--bad-t:#fca5a5;
+  --r:16px;--r-s:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand-t)}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* layout */
+.app{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--brand);display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff}
+.brand b{display:block;font-size:16px;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--soft);display:inline-flex;align-items:center;gap:6px}
+.tab[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.tab svg{width:16px;height:16px}
+.status-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;background:var(--card);color:var(--soft);border:1px solid var(--line)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-t);border-color:transparent}.pill.ok .dot{background:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-t);border-color:transparent}.pill.warn .dot{background:var(--warn-t)}
+.pill.bad{background:var(--bad-bg);color:var(--bad-t);border-color:transparent}.pill.bad .dot{background:var(--bad-t)}
+.iconbtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:transparent;display:grid;place-items:center;color:var(--soft)}
+.iconbtn svg{width:18px;height:18px}
+main{flex:1;padding:16px;max-width:1440px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.btn{min-height:44px;padding:0 18px;border-radius:var(--r-s);border:0;background:var(--brand);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.btn:hover{background:var(--brand-h)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--soft);font-weight:500}
+.btn.ghost:hover{background:var(--card2)}
+.btn.outline{background:transparent;border:1px solid var(--brand);color:var(--brand-t)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.field{width:100%;padding:10px 14px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--bg);color:var(--text);min-height:44px}
+.field:focus,.btn:focus-visible,.tab:focus-visible,.iconbtn:focus-visible,.conv:focus-visible{outline:2px solid var(--brand-t);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--soft);font-size:13px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.muted{color:var(--muted)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+.err{padding:12px 14px;border-radius:var(--r-s);background:var(--bad-bg);color:var(--bad-t);font-size:14px}
+.notice{padding:10px 14px;border-radius:var(--r-s);background:var(--warn-bg);color:var(--warn-t);font-size:13px;margin-bottom:12px}
+.spin{width:18px;height:18px;border:2px solid var(--line2);border-top-color:var(--brand-t);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* login */
+.login{min-height:100%;display:grid;place-items:center;padding:24px}
+.login .card{width:100%;max-width:400px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.login h1{font-size:22px}
+
+/* inbox */
+.inbox{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr) minmax(240px,300px);gap:16px;height:calc(100vh - 100px);min-height:520px}
+.col{display:flex;flex-direction:column;min-height:0}
+.list-head{padding:14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.list{overflow:auto;flex:1;padding:8px;display:flex;flex-direction:column;gap:6px}
+.conv{text-align:right;width:100%;padding:12px;border-radius:12px;border:1px solid transparent;background:transparent;display:flex;flex-direction:column;gap:4px}
+.conv:hover{background:var(--card2)}
+.conv[aria-current="true"]{background:var(--brand-soft);border-color:var(--brand)}
+.conv .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.conv .r1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv .t{font-size:12px;color:var(--muted);white-space:nowrap}
+.conv .m{font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{padding:1px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--brand-t)}
+.tag.bot{background:var(--brand-soft);color:var(--brand-t)}
+.tag.human{background:var(--warn-bg);color:var(--warn-t)}
+.tag.done{background:var(--ok-bg);color:var(--ok-t)}
+.tag.unread{background:var(--brand);color:#fff}
+.thread-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.thread-head h2{font-size:17px}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:min(78%,560px);border-radius:14px;padding:9px 13px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg .who{font-size:11.5px;margin-bottom:2px;color:var(--muted)}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:6px;justify-content:flex-end}
+.msg.in{align-self:flex-start;background:#1c2540;border:1px solid var(--line2)}
+.msg.out{align-self:flex-end;background:var(--brand-soft)}
+.msg.out .who{color:var(--brand-t)}
+.msg.note{align-self:flex-end;background:var(--warn-bg);color:var(--warn-t)}
+.msg.act{align-self:center;background:transparent;color:var(--muted);font-size:12.5px;padding:2px 10px;border:1px dashed var(--line2);border-radius:999px}
+.msg img{max-width:220px;border-radius:8px;display:block;margin-top:6px}
+.composer{border-top:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.composer textarea{resize:vertical;min-height:52px;max-height:200px}
+.composer .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.side{overflow:auto;display:flex;flex-direction:column;gap:12px}
+.side .card{padding:14px;display:flex;flex-direction:column;gap:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.kv span:first-child{color:var(--muted)}
+.mini-call{padding:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;text-align:right;width:100%}
+.mini-call:hover{border-color:var(--line2)}
+.back{display:none}
+
+/* calls */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.toolbar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.toolbar .field{min-width:150px}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--card2)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px;flex-wrap:wrap}
+.drawer-bg{position:fixed;inset:0;background:rgba(5,8,18,.6);z-index:20}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(560px,100%);background:var(--card);border-right:1px solid var(--line);z-index:21;display:flex;flex-direction:column}
+.drawer-head{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drawer-body{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.transcript{display:flex;flex-direction:column;gap:8px}
+audio{width:100%}
+pre.json{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow:auto;direction:ltr;text-align:left;max-height:260px;white-space:pre-wrap}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.2}
+.kpi.main{border:1.5px solid var(--brand)}
+.sec-title{font-size:15px;font-weight:600;margin:6px 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.grid2 .card{padding:16px}
+
+/* mobile */
+@media (max-width:1100px){
+  .inbox{grid-template-columns:minmax(240px,320px) minmax(0,1fr)}
+  .inbox .side{display:none}
+}
+@media (max-width:760px){
+  main{padding:10px}
+  .inbox{grid-template-columns:1fr;height:calc(100vh - 150px)}
+  .inbox.open-thread .list-col{display:none}
+  .inbox:not(.open-thread) .thread-col{display:none}
+  .back{display:inline-grid}
+  .top{padding:10px}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login hidden" aria-labelledby="login-title">
+  <form class="card" id="login-form" autocomplete="off">
+    <div class="brand"><div class="logo" aria-hidden="true">م</div><div><b>مدار</b><small>الصندوق الموحّد</small></div></div>
+    <h1 id="login-title">تسجيل الدخول</h1>
+    <label for="pass" class="muted" style="font-size:13px">كلمة مرور الداشبورد</label>
+    <input id="pass" class="field" type="password" required autocomplete="current-password">
+    <div id="login-err" class="err hidden" role="alert"></div>
+    <button class="btn" type="submit" id="login-btn">دخول</button>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+  <header class="top">
+    <div class="brand"><div class="logo" aria-hidden="true">م</div><div><b>مدار</b><small>واتساب والمكالمات في مكان واحد</small></div></div>
+    <nav class="tabs" role="tablist" aria-label="الأقسام">
+      <button class="tab" role="tab" data-view="inbox" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>المحادثات</button>
+      <button class="tab" role="tab" data-view="calls" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>المكالمات</button>
+      <button class="tab" role="tab" data-view="stats" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>الإحصائيات</button>
+    </nav>
+    <div class="status-pills">
+      <span id="conn" class="pill"><span class="dot"></span><span>جارٍ الاتصال…</span></span>
+      <button class="iconbtn" id="logout" aria-label="تسجيل الخروج" title="تسجيل الخروج">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <div id="demo-banner" class="notice hidden" role="status">وضع العرض: بيانات تجريبية لأن مفتاح نبرة غير مضاف في إعدادات Vercel. أضف <span class="ltr">NABRAH_API_KEY</span> و<span class="ltr">DASHBOARD_PASSWORD</span> لتظهر بياناتك الحقيقية.</div>
+
+    <!-- INBOX VIEW -->
+    <section id="view-inbox" class="inbox" aria-label="المحادثات">
+      <div class="card col list-col">
+        <div class="list-head">
+          <div class="chips" role="group" aria-label="تصفية حسب الحالة">
+            <button class="chip" data-status="all" aria-pressed="true">الكل</button>
+            <button class="chip" data-status="open" aria-pressed="false">عند الفريق</button>
+            <button class="chip" data-status="pending" aria-pressed="false">عند البوت</button>
+            <button class="chip" data-status="resolved" aria-pressed="false">مغلقة</button>
+          </div>
+          <label><span class="sr">بحث</span><input id="conv-q" class="field" type="search" placeholder="ابحث بالرقم أو نص الرسالة"></label>
+        </div>
+        <div id="conv-list" class="list" aria-live="polite"></div>
+        <div class="pager" style="border-top:1px solid var(--line)">
+          <button class="btn ghost sm" id="conv-prev">السابق</button>
+          <span class="muted" id="conv-page" style="font-size:13px"></span>
+          <button class="btn ghost sm" id="conv-next">التالي</button>
+        </div>
+      </div>
+
+      <div class="card col thread-col">
+        <div id="thread-empty" class="empty" style="margin:auto">اختر محادثة من القائمة</div>
+        <div id="thread" class="col hidden" style="flex:1">
+          <div class="thread-head">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button class="iconbtn back" id="back" aria-label="رجوع للقائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+              <div><h2 id="t-name"></h2><div class="muted ltr" id="t-phone" style="font-size:13px"></div></div>
+            </div>
+            <div class="tags" id="t-tags"></div>
+          </div>
+          <div id="msgs" class="msgs" aria-live="polite"></div>
+          <div class="composer">
+            <label for="reply" class="sr">اكتب ردك</label>
+            <textarea id="reply" class="field" placeholder="اكتب ردك على واتساب…"></textarea>
+            <div class="row">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)"><input type="checkbox" id="is-note"> ملاحظة داخلية (ما توصل للعميل)</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn ghost sm" id="to-bot" title="يرجّع المحادثة للبوت (الحالة: pending)">إرجاع للبوت</button>
+                <button class="btn ghost sm" id="take" title="الفريق يستلم المحادثة (الحالة: open)">استلام المحادثة</button>
+                <button class="btn ghost sm" id="resolve">إغلاق</button>
+                <button class="btn" id="send">إرسال</button>
+              </div>
+            </div>
+            <div id="send-err" class="err hidden" role="alert"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="بيانات العميل">
+        <div class="card" id="cust-card"><b>العميل</b><div class="muted" style="font-size:13px">اختر محادثة</div></div>
+        <div class="card"><b>مكالمات هذا الرقم</b><div id="cust-calls" class="muted" style="font-size:13px">—</div></div>
+      </aside>
+    </section>
+
+    <!-- CALLS VIEW -->
+    <section id="view-calls" class="hidden" aria-label="المكالمات">
+      <form class="toolbar" id="calls-form">
+        <label>بحث<input class="field" id="c-q" type="search" placeholder="رقم أو كلمة" aria-describedby="c-q-note"></label>
+        <label>الحالة
+          <select class="field" id="c-status">
+            <option value="">الكل</option><option value="completed">مكتملة</option><option value="no_answer">لم يرد</option>
+            <option value="busy">مشغول</option><option value="failed">فشلت</option><option value="in_progress">جارية</option>
+          </select></label>
+        <label>النوع
+          <select class="field" id="c-type">
+            <option value="">الكل</option><option value="inbound">واردة</option><option value="outbound">صادرة</option><option value="web">ويب</option>
+          </select></label>
+        <label>من<input class="field" id="c-from" type="date"></label>
+        <label>إلى<input class="field" id="c-to" type="date"></label>
+        <button class="btn" type="submit">بحث</button>
+      </form>
+      <div id="c-q-note" class="notice hidden">البحث بالنص يتجاهل فلاتر الحالة والنوع والتاريخ (هذا سلوك نبرة).</div>
+      <div class="card">
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>العميل</th><th>النوع</th><th>الحالة</th><th>المدة</th><th>الوكيل</th><th>الوقت</th></tr></thead>
+            <tbody id="calls-body"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button class="btn ghost sm" id="calls-prev">السابق</button>
+          <span class="muted" id="calls-count" style="font-size:13px"></span>
+          <button class="btn ghost sm" id="calls-next">التالي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS VIEW -->
+    <section id="view-stats" class="hidden" aria-label="الإحصائيات">
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="الفترة">
+          <button class="chip" data-range="1" aria-pressed="true">اليوم</button>
+          <button class="chip" data-range="7" aria-pressed="false">7 أيام</button>
+          <button class="chip" data-range="30" aria-pressed="false">30 يوم</button>
+        </div>
+      </div>
+      <div id="stats-body"></div>
+    </section>
+  </main>
+</div>
+
+<!-- CALL DRAWER -->
+<div id="drawer-bg" class="drawer-bg hidden"></div>
+<aside id="drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <div class="drawer-head">
+    <div><h2 id="d-title" style="font-size:17px">تفاصيل المكالمة</h2><div class="muted ltr" id="d-sub" style="font-size:13px"></div></div>
+    <button class="iconbtn" id="d-close" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+
+<script>
+(() => {
+"use strict";
+const TZ = "Asia/Riyadh";
+const S = { pass: sessionStorage.getItem("madar_pass") || "", demo: false, view: "inbox",
+  conv: { status: "all", q: "", page: 1, items: [], current: null, oldest: null, seq: 0, listSeq: 0, loadedOlder: false },
+  calls: { offset: 0, limit: 25, total: 0 }, statsRange: 1, timer: null };
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pick = (o, ...paths) => { for (const p of paths) { const v = p.split(".").reduce((a, k) => (a == null ? a : a[k]), o); if (v !== undefined && v !== null && v !== "") return v; } return undefined; };
+const arr = (r) => Array.isArray(r) ? r : (r?.payload ?? r?.data ?? r?.items ?? r?.results ?? r?.calls ?? r?.messages ?? []);
+
+/* ---------- time ---------- */
+function toDate(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number") return new Date(v < 1e12 ? v * 1000 : v);
+  if (/^\d+$/.test(String(v))) return toDate(Number(v));
+  const d = new Date(v); return isNaN(d) ? null : d;
+}
+function fmtTime(v) {
+  const d = toDate(v); if (!d) return "";
+  const now = new Date(), diff = (now - d) / 1000;
+  if (diff < 60) return "الآن";
+  if (diff < 3600) return `قبل ${Math.floor(diff / 60)} د`;
+  if (diff < 86400 && d.toDateString() === now.toDateString()) return d.toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+  return d.toLocaleString("ar-SA", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: TZ });
+}
+function fmtDur(s) { s = Math.round(Number(s) || 0); if (!s) return "—"; const m = Math.floor(s / 60); return m ? `${m}:${String(s % 60).padStart(2, "0")} د` : `${s} ث`; }
+const fmtNum = (n) => typeof n === "number" ? n.toLocaleString("ar-SA", { maximumFractionDigits: 1 }) : esc(n);
+
+/* ---------- api ---------- */
+class ApiError extends Error { constructor(status, body) { super(typeof body?.detail === "string" ? body.detail : (body?.error || `HTTP ${status}`)); this.status = status; this.body = body; } }
+async function api(method, path, { query, body } = {}) {
+  if (S.demo) return DEMO.route(method, path, query, body);
+  const qs = new URLSearchParams({ p: path });
+  if (query) for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== null && v !== "") qs.set(k, v);
+  const r = await fetch(`/api/nabrah?${qs}`, { method, headers: { "x-madar-key": S.pass, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  let data = null; const txt = await r.text(); try { data = txt ? JSON.parse(txt) : null; } catch { data = { detail: txt }; }
+  if (!r.ok) {
+    if (r.status === 401 && data?.error === "unauthorized") { logout("كلمة المرور غير صحيحة أو انتهت الجلسة"); }
+    throw new ApiError(r.status, data);
+  }
+  return data;
+}
+function errText(e) {
+  if (e?.status === 403 && e.body?.error === "endpoint_not_allowed") return "هذا الطلب غير مسموح من الداشبورد.";
+  if (e?.status === 401 || e?.status === 403) return "مفتاح نبرة غير صالح أو ما عنده صلاحية.";
+  if (e?.status === 400 && /inbox_id/i.test(e.message)) return "عندك أكثر من رقم واتساب — لازم تحديد الرقم.";
+  if (e?.status === 422) return "نبرة رفضت الطلب: " + (Array.isArray(e.body?.detail) ? e.body.detail.map((d) => d.msg).join("، ") : e.message);
+  if (e?.status === 429) return "طلبات كثيرة، جرّب بعد شوي.";
+  if (e?.status === 502) return "تعذّر الوصول لنبرة.";
+  return "صار خطأ: " + (e?.message || e);
+}
+
+/* ---------- auth ---------- */
+function setConn(kind, text) { const el = $("#conn"); el.className = "pill " + kind; el.lastElementChild.textContent = text; }
+async function boot() {
+  try {
+    const r = await fetch("/api/nabrah?p=/test", { headers: { "x-madar-key": S.pass || "-" } });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 503 && j.error === "not_configured") { S.demo = true; return startApp(); }
+    if (r.status === 404) { S.demo = true; return startApp(); } // no serverless (static preview)
+    if (r.status === 401 && j.error === "unauthorized") return showLogin(S.pass ? "كلمة المرور غير صحيحة" : "");
+    if (!r.ok) { showLogin(); return showLoginErr(errText(new ApiError(r.status, j))); }
+    startApp();
+  } catch { S.demo = true; startApp(); }
+}
+function showLogin(msg) { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); if (msg) showLoginErr(msg); setTimeout(() => $("#pass").focus(), 50); }
+function showLoginErr(m) { const e = $("#login-err"); e.textContent = m; e.classList.remove("hidden"); }
+function logout(msg) { sessionStorage.removeItem("madar_pass"); S.pass = ""; clearInterval(S.timer); showLogin(msg); }
+$("#login-form").addEventListener("submit", (ev) => { ev.preventDefault(); S.pass = $("#pass").value; sessionStorage.setItem("madar_pass", S.pass); $("#login-err").classList.add("hidden"); boot(); });
+$("#logout").addEventListener("click", () => logout());
+
+function startApp() {
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#demo-banner").classList.toggle("hidden", !S.demo);
+  setConn(S.demo ? "warn" : "ok", S.demo ? "بيانات تجريبية" : "متصل بنبرة");
+  if (S.demo) $("#logout").classList.add("hidden");
+  switchView(S.view);
+  clearInterval(S.timer);
+  S.timer = setInterval(() => { if (document.hidden) return; if (S.view === "inbox") { loadConvs(true); if (S.conv.current) loadMessages(true); } }, 15000);
+}
+
+/* ---------- views ---------- */
+$$(".tab").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+function switchView(v) {
+  S.view = v;
+  $$(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  $("#view-inbox").classList.toggle("hidden", v !== "inbox");
+  $("#view-calls").classList.toggle("hidden", v !== "calls");
+  $("#view-stats").classList.toggle("hidden", v !== "stats");
+  if (v === "inbox") loadConvs();
+  if (v === "calls") loadCalls();
+  if (v === "stats") loadStats();
+}
+
+/* ---------- conversation helpers ---------- */
+const convId = (c) => pick(c, "id", "display_id", "conversation_id");
+const convName = (c) => pick(c, "meta.sender.name", "contact.name", "sender.name", "contact_name") || convPhone(c) || "عميل";
+const convPhone = (c) => pick(c, "meta.sender.phone_number", "contact.phone_number", "sender.phone_number", "contact_phone", "meta.sender.identifier") || "";
+const convLast = (c) => pick(c, "last_non_activity_message.content", "last_message.content", "last_message") || (Array.isArray(c.messages) && c.messages.length ? c.messages[c.messages.length - 1].content : "") || "";
+const convTime = (c) => pick(c, "last_activity_at", "timestamp", "last_non_activity_message.created_at", "updated_at", "created_at");
+const convStatus = (c) => String(pick(c, "status") || "").toLowerCase();
+function statusTag(st) {
+  if (st === "open") return '<span class="tag human">عند الفريق</span>';
+  if (st === "pending") return '<span class="tag bot">عند البوت</span>';
+  if (st === "resolved") return '<span class="tag done">مغلقة</span>';
+  if (st === "snoozed") return '<span class="tag">مؤجلة</span>';
+  return st ? `<span class="tag">${esc(st)}</span>` : "";
+}
+
+/* ---------- inbox list ---------- */
+$$("[data-status]").forEach((b) => b.addEventListener("click", () => { $$("[data-status]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); S.conv.status = b.dataset.status; S.conv.page = 1; loadConvs(); }));
+let qTimer; $("#conv-q").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.conv.q = e.target.value.trim(); S.conv.page = 1; loadConvs(); }, 350); });
+$("#conv-prev").addEventListener("click", () => { if (S.conv.page > 1) { S.conv.page--; loadConvs(); } });
+$("#conv-next").addEventListener("click", () => { S.conv.page++; loadConvs(); });
+
+async function loadConvs(silent) {
+  const box = $("#conv-list");
+  const seq = ++S.conv.listSeq;
+  if (!silent) box.innerHTML = '<div class="empty"><span class="spin"></span></div>';
+  try {
+    const r = await api("GET", "/omni_v2/conversation/conversation", { query: { status_param: S.conv.status, q: S.conv.q, page: S.conv.page, assignee_type: "all" } });
+    if (seq !== S.conv.listSeq) return;
+    const items = arr(r);
+    S.conv.items = items;
+    $("#conv-page").textContent = `صفحة ${S.conv.page}`;
+    $("#conv-prev").disabled = S.conv.page <= 1;
+    $("#conv-next").disabled = items.length < 15;
+    if (!items.length) { box.innerHTML = '<div class="empty">ما فيه محادثات هنا</div>'; return; }
+    const cur = S.conv.current && convId(S.conv.current);
+    box.innerHTML = items.map((c) => {
+      const id = convId(c), unread = Number(pick(c, "unread_count") || 0);
+      return `<button class="conv" data-id="${esc(id)}" aria-current="${String(id == cur)}">
+        <span class="r1"><b>${esc(convName(c))}</b><span class="t">${esc(fmtTime(convTime(c)))}</span></span>
+        <span class="m">${esc(convLast(c)) || "&nbsp;"}</span>
+        <span class="tags">${statusTag(convStatus(c))}${unread ? `<span class="tag unread">${unread} جديدة</span>` : ""}</span></button>`;
+    }).join("");
+    $$(".conv", box).forEach((b) => b.addEventListener("click", () => openConv(b.dataset.id)));
+  } catch (e) { if (!silent && seq === S.conv.listSeq) box.innerHTML = `<div class="err" style="margin:8px">${esc(errText(e))}</div>`; }
+}
+
+/* ---------- thread ---------- */
+$("#back").addEventListener("click", () => $("#view-inbox").classList.remove("open-thread"));
+async function openConv(id) {
+  let c = S.conv.items.find((x) => String(convId(x)) === String(id)) || { id };
+  const seq = ++S.conv.seq;
+  S.conv.current = c; S.conv.oldest = null; S.conv.loadedOlder = false;
+  $$(".conv").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === String(id))));
+  $("#thread-empty").classList.add("hidden"); $("#thread").classList.remove("hidden");
+  $("#view-inbox").classList.add("open-thread");
+  renderHead(c);
+  $("#msgs").innerHTML = '<div class="empty"><span class="spin"></span></div>';
+  try { const full = await api("GET", `/omni_v2/conversation/conversation/${encodeURIComponent(id)}`); if (seq !== S.conv.seq) return; if (full && typeof full === "object") { c = { ...c, ...(full.payload && !Array.isArray(full.payload) ? full.payload : full) }; S.conv.current = c; renderHead(c); } } catch { /* list data is enough */ }
+  if (seq !== S.conv.seq) return;
+  await loadMessages();
+  if (seq !== S.conv.seq) return;
+  renderCustomer(c, seq);
+  api("POST", `/omni_v2/conversation/conversation/${encodeURIComponent(id)}/update_last_seen`, { body: {} }).catch(() => {});
+}
+function renderHead(c) {
+  $("#t-name").textContent = convName(c);
+  $("#t-phone").textContent = convPhone(c);
+  $("#t-tags").innerHTML = statusTag(convStatus(c));
+  const st = convStatus(c);
+  $("#take").disabled = st === "open"; $("#to-bot").disabled = st === "pending"; $("#resolve").disabled = st === "resolved";
+}
+function msgHtml(m) {
+  const type = Number(pick(m, "message_type") ?? (m.incoming ? 0 : 1));
+  const content = pick(m, "content", "message", "text") || "";
+  const t = fmtTime(pick(m, "created_at", "timestamp"));
+  const atts = (m.attachments || []).map((a) => {
+    const u = pick(a, "data_url", "file_url", "url"); if (!u || !/^https:\/\//i.test(u)) return "";
+    return (pick(a, "file_type") === "image") ? `<img src="${esc(u)}" alt="مرفق صورة" loading="lazy">` : `<div><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">مرفق</a></div>`;
+  }).join("");
+  if (type === 2 || type === 3) return `<div class="msg act">${esc(content)} ${t ? "· " + esc(t) : ""}</div>`;
+  if (m.private) return `<div class="msg note"><div class="who">ملاحظة داخلية · ${esc(pick(m, "sender.name") || "الفريق")}</div>${esc(content)}${atts}<div class="meta">${esc(t)}</div></div>`;
+  if (type === 0) return `<div class="msg in"><div class="who">${esc(pick(m, "sender.name") || "العميل")}</div>${esc(content)}${atts}<div class="meta">${esc(t)}</div></div>`;
+  const stype = String(pick(m, "sender.type", "sender_type") || "").toLowerCase();
+  const isBot = /bot|agent_bot|ai/.test(stype) || (!pick(m, "sender.name") && stype !== "user");
+  const who = isBot ? "البوت" : (pick(m, "sender.name") || "الفريق");
+  const st = pick(m, "status"); const stTxt = { sent: "أُرسلت", delivered: "وصلت", read: "قُرئت", failed: "فشلت" }[st] || "";
+  return `<div class="msg out"><div class="who">${esc(who)}${m.content_attributes?.template_params || m.template_params ? " · قالب" : ""}</div>${esc(content)}${atts}<div class="meta">${esc(t)}${stTxt ? " · " + esc(stTxt) : ""}</div></div>`;
+}
+async function loadMessages(silent) {
+  const c = S.conv.current; if (!c) return; const id = convId(c);
+  if (silent && S.conv.loadedOlder) return; // keep the older pages the user opened
+  const box = $("#msgs");
+  try {
+    const r = await api("GET", `/omni_v2/conversation/conversation/${encodeURIComponent(id)}/messages`);
+    if (S.conv.current !== c) return;
+    let ms = arr(r).slice();
+    ms.sort((a, b) => (toDate(pick(a, "created_at")) || 0) - (toDate(pick(b, "created_at")) || 0) || (Number(a.id) - Number(b.id)));
+    S.conv.oldest = ms.length ? ms[0].id : null;
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    box.innerHTML = (ms.length >= 20 ? '<button class="btn ghost sm" id="older" style="align-self:center">تحميل رسائل أقدم</button>' : "") + (ms.length ? ms.map(msgHtml).join("") : '<div class="empty">ما فيه رسائل</div>');
+    const older = $("#older"); if (older) older.addEventListener("click", loadOlder);
+    if (!silent || atBottom) box.scrollTop = box.scrollHeight;
+  } catch (e) { if (!silent) box.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+}
+async function loadOlder() {
+  const c = S.conv.current; if (!c || !S.conv.oldest) return;
+  const btn = $("#older"); btn.disabled = true;
+  try {
+    const r = await api("GET", `/omni_v2/conversation/conversation/${encodeURIComponent(convId(c))}/messages`, { query: { before: S.conv.oldest } });
+    const ms = arr(r).slice().sort((a, b) => (toDate(a.created_at) || 0) - (toDate(b.created_at) || 0));
+    btn.remove();
+    if (S.conv.current !== c) return;
+    S.conv.loadedOlder = true;
+    if (!ms.length) return;
+    S.conv.oldest = ms[0].id;
+    const box = $("#msgs"); const h = box.scrollHeight;
+    box.insertAdjacentHTML("afterbegin", (ms.length >= 20 ? '<button class="btn ghost sm" id="older" style="align-self:center">تحميل رسائل أقدم</button>' : "") + ms.map(msgHtml).join(""));
+    const o = $("#older"); if (o) o.addEventListener("click", loadOlder);
+    box.scrollTop = box.scrollHeight - h;
+  } catch (e) { btn.disabled = false; alertErr(e); }
+}
+function alertErr(e) { const el = $("#send-err"); el.textContent = errText(e); el.classList.remove("hidden"); setTimeout(() => el.classList.add("hidden"), 6000); }
+
+let sending = false;
+$("#send").addEventListener("click", sendMsg);
+$("#reply").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sendMsg(); });
+async function sendMsg() {
+  const c = S.conv.current, txt = $("#reply").value.trim(); if (!c || !txt || sending) return;
+  sending = true; $("#send").disabled = true;
+  try {
+    await api("POST", `/omni_v2/conversation/conversation/${encodeURIComponent(convId(c))}/messages`, { body: { content: txt, private: $("#is-note").checked } });
+    $("#reply").value = ""; await loadMessages();
+  } catch (e) { alertErr(e); } // do not auto-retry: may double-send
+  finally { sending = false; $("#send").disabled = false; }
+}
+async function setStatus(status) {
+  const c = S.conv.current; if (!c) return;
+  try {
+    await api("POST", `/omni_v2/conversation/conversation/${encodeURIComponent(convId(c))}/toggle_status`, { body: { status } });
+    c.status = status; renderHead(c); loadConvs(true);
+  } catch (e) { alertErr(e); }
+}
+$("#take").addEventListener("click", () => setStatus("open"));
+$("#to-bot").addEventListener("click", () => setStatus("pending"));
+$("#resolve").addEventListener("click", () => setStatus("resolved"));
+
+/* ---------- customer side ---------- */
+async function renderCustomer(c, seq) {
+  const phone = convPhone(c);
+  $("#cust-card").innerHTML = `<b>العميل</b>
+    <div class="kv"><span>الاسم</span><span>${esc(convName(c))}</span></div>
+    <div class="kv"><span>الرقم</span><span class="ltr">${esc(phone || "—")}</span></div>
+    <div class="kv"><span>الحالة</span><span>${statusTag(convStatus(c)) || "—"}</span></div>
+    <div class="kv"><span>آخر نشاط</span><span>${esc(fmtTime(convTime(c)) || "—")}</span></div>`;
+  const box = $("#cust-calls");
+  if (!phone) { box.textContent = "ما فيه رقم"; return; }
+  box.innerHTML = '<span class="spin"></span>';
+  try {
+    const digits = phone.replace(/[^\d]/g, "").slice(-9);
+    const r = await api("POST", "/call/search", { body: { q: digits, limit: 5, offset: 0 } });
+    if (seq !== undefined && seq !== S.conv.seq) return;
+    const calls = arr(r);
+    if (!calls.length) { box.textContent = "ما فيه مكالمات لهذا الرقم"; return; }
+    box.innerHTML = calls.map((k) => `<button class="mini-call" data-call="${esc(callId(k))}">
+      <span class="kv"><span>${esc(callTypeAr(k))}</span><span>${esc(fmtDur(callDur(k)))}</span></span>
+      <span class="muted" style="font-size:12px">${esc(fmtTime(callTime(k)))} · ${esc(callStatusAr(k))}</span></button>`).join("");
+    $$("[data-call]", box).forEach((b) => b.addEventListener("click", () => openCall(b.dataset.call)));
+  } catch (e) { box.textContent = errText(e); }
+}
+
+/* ---------- calls ---------- */
+const callId = (k) => pick(k, "id", "call_id");
+const callDur = (k) => pick(k, "duration", "call_duration", "duration_seconds");
+const callTime = (k) => pick(k, "call_started_at", "started_at", "created_at", "call_created_at");
+const callType = (k) => String(pick(k, "call_type", "type", "direction") || "");
+const callCustomer = (k) => callType(k) === "outbound" ? pick(k, "call_to", "to_number") : (pick(k, "call_from", "from_number", "user_number") || pick(k, "call_to"));
+const callTypeAr = (k) => ({ inbound: "واردة", outbound: "صادرة", web: "ويب" }[callType(k)] || callType(k) || "مكالمة");
+const CALL_ST = { completed: "مكتملة", no_answer: "لم يرد", busy: "مشغول", failed: "فشلت", in_progress: "جارية", queued: "بالانتظار", scheduled: "مجدولة", canceled: "ملغاة" };
+const callStatusAr = (k) => CALL_ST[pick(k, "status")] || pick(k, "status") || "";
+
+$("#c-q").addEventListener("input", (e) => { const on = !!e.target.value.trim(); ["#c-status", "#c-type", "#c-from", "#c-to"].forEach((s) => ($(s).disabled = on)); $("#c-q-note").classList.toggle("hidden", !on); });
+$("#calls-form").addEventListener("submit", (e) => { e.preventDefault(); S.calls.offset = 0; loadCalls(); });
+$("#calls-prev").addEventListener("click", () => { S.calls.offset = Math.max(0, S.calls.offset - S.calls.limit); loadCalls(); });
+$("#calls-next").addEventListener("click", () => { S.calls.offset += S.calls.limit; loadCalls(); });
+
+function dayISO(d, end) { if (!d) return undefined; return new Date(`${d}T${end ? "23:59:59.999" : "00:00:00.000"}+03:00`).toISOString(); }
+async function loadCalls() {
+  const tb = $("#calls-body");
+  tb.innerHTML = '<tr><td colspan="6" class="empty"><span class="spin"></span></td></tr>';
+  const body = { limit: S.calls.limit, offset: S.calls.offset };
+  const q = $("#c-q").value.trim(), st = $("#c-status").value, ty = $("#c-type").value, f = $("#c-from").value, t = $("#c-to").value;
+  if (q) body.q = q;
+  else { if (st) body.status = st; if (ty) body.call_type = ty; if (f) body.call_started_at_start = dayISO(f); if (t) body.call_started_at_end = dayISO(t, true); }
+  try {
+    const r = await api("POST", "/call/search", { body });
+    const calls = arr(r); S.calls.total = Number(r?.total_count ?? calls.length);
+    $("#calls-count").textContent = S.calls.total ? `${S.calls.offset + 1}–${S.calls.offset + calls.length} من ${S.calls.total}` : "";
+    $("#calls-prev").disabled = S.calls.offset === 0;
+    $("#calls-next").disabled = S.calls.offset + calls.length >= S.calls.total;
+    if (!calls.length) { tb.innerHTML = '<tr><td colspan="6" class="empty">ما فيه مكالمات</td></tr>'; return; }
+    tb.innerHTML = calls.map((k) => `<tr tabindex="0" data-call="${esc(callId(k))}">
+      <td class="ltr">${esc(callCustomer(k) || "—")}</td><td>${esc(callTypeAr(k))}</td><td>${esc(callStatusAr(k))}</td>
+      <td>${esc(fmtDur(callDur(k)))}</td><td>${esc(pick(k, "agent_name", "agent.name") || "—")}</td><td>${esc(fmtTime(callTime(k)))}</td></tr>`).join("");
+    $$("tr[data-call]", tb).forEach((tr) => { tr.addEventListener("click", () => openCall(tr.dataset.call)); tr.addEventListener("keydown", (e) => { if (e.key === "Enter") openCall(tr.dataset.call); }); });
+  } catch (e) { tb.innerHTML = `<tr><td colspan="6"><div class="err">${esc(errText(e))}</div></td></tr>`; }
+}
+
+function transcriptHtml(tr) {
+  if (!tr) return '<div class="muted">ما فيه نص للمكالمة</div>';
+  if (typeof tr === "string") { try { tr = JSON.parse(tr); } catch { return `<div class="msg in" style="max-width:100%">${esc(tr)}</div>`; } }
+  if (!Array.isArray(tr)) tr = arr(tr);
+  if (!tr.length) return '<div class="muted">ما فيه نص للمكالمة</div>';
+  return tr.map((t) => {
+    const role = String(pick(t, "role", "speaker", "from") || "").toLowerCase();
+    const txt = pick(t, "content", "text", "message", "transcript") || "";
+    const isAgent = /agent|assistant|bot|ai/.test(role);
+    if (!txt) return "";
+    return `<div class="msg ${isAgent ? "out" : "in"}" style="max-width:88%"><div class="who">${isAgent ? "الوكيل الصوتي" : "العميل"}</div>${esc(txt)}</div>`;
+  }).join("");
+}
+function analysisHtml(a) {
+  if (!a || (typeof a === "object" && !Object.keys(a).length)) return "";
+  if (typeof a === "string") { try { a = JSON.parse(a); } catch { return `<div>${esc(a)}</div>`; } }
+  const rows = [];
+  const walk = (o) => {
+    if (Array.isArray(o)) o.forEach((x) => { if (x && typeof x === "object" && ("name" in x || "key" in x)) rows.push([x.name ?? x.key, x.value ?? x.result ?? x.answer]); else walk(x); });
+    else if (o && typeof o === "object") Object.entries(o).forEach(([k, v]) => { if (v && typeof v === "object" && !Array.isArray(v) && ("value" in v)) rows.push([k, v.value]); else if (typeof v !== "object" || v === null) rows.push([k, v]); else walk(v); });
+  };
+  walk(a);
+  if (!rows.length) return "";
+  return `<div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px"><b>نتائج التحليل</b>${rows.slice(0, 40).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</span></div>`).join("")}</div>`;
+}
+let lastFocus = null;
+async function openCall(id) {
+  lastFocus = document.activeElement;
+  $("#drawer-bg").classList.remove("hidden"); $("#drawer").classList.remove("hidden");
+  $("#d-sub").textContent = ""; const body = $("#d-body");
+  body.innerHTML = '<div class="empty"><span class="spin"></span></div>';
+  $("#d-close").focus();
+  try {
+    let k = await api("GET", `/call/${encodeURIComponent(id)}`);
+    if (k?.call && typeof k.call === "object") k = { ...k, ...k.call };
+    $("#d-sub").textContent = `${callCustomer(k) || ""}`;
+    body.innerHTML = `
+      <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:6px">
+        <div class="kv"><span>النوع</span><span>${esc(callTypeAr(k))}</span></div>
+        <div class="kv"><span>الحالة</span><span>${esc(callStatusAr(k))}</span></div>
+        <div class="kv"><span>المدة</span><span>${esc(fmtDur(callDur(k)))}</span></div>
+        <div class="kv"><span>الوكيل</span><span>${esc(pick(k, "agent_name", "agent.name") || "—")}</span></div>
+        <div class="kv"><span>من</span><span class="ltr">${esc(pick(k, "call_from") || "—")}</span></div>
+        <div class="kv"><span>إلى</span><span class="ltr">${esc(pick(k, "call_to") || "—")}</span></div>
+        <div class="kv"><span>الوقت</span><span>${esc(fmtTime(callTime(k)) || "—")}</span></div>
+      </div>
+      ${pick(k, "summary", "call_summary", "analysis_results.summary") ? `<div class="card" style="padding:14px"><b>الملخص</b><div style="margin-top:6px">${esc(pick(k, "summary", "call_summary", "analysis_results.summary"))}</div></div>` : ""}
+      <div><button class="btn outline sm" id="rec-btn">تشغيل التسجيل</button><div id="rec" style="margin-top:8px"></div></div>
+      ${analysisHtml(pick(k, "analysis_results", "analysis"))}
+      <div><div class="sec-title">نص المكالمة</div><div class="transcript">${transcriptHtml(pick(k, "transcript", "transcription", "messages"))}</div></div>`;
+    $("#rec-btn").addEventListener("click", async (e) => {
+      e.target.disabled = true; $("#rec").innerHTML = '<span class="spin"></span>';
+      try {
+        const r = await api("GET", `/call/get-download-link/${encodeURIComponent(id)}`);
+        const u = pick(r, "url", "download_url", "link");
+        if (!u || !/^https:\/\//i.test(u)) throw new Error("ما فيه تسجيل");
+        $("#rec").innerHTML = `<audio controls preload="metadata" src="${esc(u)}"></audio>`;
+      } catch (err) { $("#rec").innerHTML = `<div class="err">${esc(err instanceof ApiError ? errText(err) : err.message)}</div>`; e.target.disabled = false; }
+    });
+  } catch (e) { body.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+}
+function closeDrawer() { $("#drawer-bg").classList.add("hidden"); $("#drawer").classList.add("hidden"); $("#d-body").innerHTML = ""; if (lastFocus) lastFocus.focus(); }
+$("#d-close").addEventListener("click", closeDrawer);
+$("#drawer-bg").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#drawer").classList.contains("hidden")) closeDrawer(); });
+
+/* ---------- stats ---------- */
+$$("[data-range]").forEach((b) => b.addEventListener("click", () => { $$("[data-range]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); S.statsRange = Number(b.dataset.range); loadStats(); }));
+function riyadhDay(offsetDays) {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() - offsetDays * 864e5));
+  return p; // YYYY-MM-DD
+}
+const LABELS = {
+  total: "الإجمالي", conversations: "المحادثات", calls: "المكالمات", whatsapp: "واتساب", voice: "المكالمات",
+  resolved: "تم حلها", referred: "تحويل للموظف", referred_to_human: "تحويل للموظف", handoffs: "تحويل للموظف", handoff: "تحويل للموظف",
+  ai_handled: "تولّاها الذكاء الاصطناعي", ai_resolved: "حلّها الذكاء الاصطناعي", connected: "مكالمات متصلة", connected_calls: "مكالمات متصلة",
+  inbound: "واردة", outbound: "صادرة", minutes: "الدقائق", credits_used: "الرصيد المستهلك", avg_duration: "متوسط المدة",
+  average_duration: "متوسط المدة", total_duration: "إجمالي المدة", early_hangups: "إنهاء مبكر", first_response_time: "زمن أول رد",
+  avg_first_response: "متوسط أول رد", tickets: "التذاكر", repeat: "عملاء متكررون", negative_sentiment: "انطباع سلبي",
+  completed: "مكتملة", no_answer: "لم يرد", failed: "فشلت", busy: "مشغول", count: "العدد", rate: "النسبة",
+};
+const label = (k) => LABELS[k] || k.replace(/_/g, " ");
+function flatNums(o, prefix = "", out = [], depth = 0) {
+  if (!o || typeof o !== "object" || depth > 2) return out;
+  for (const [k, v] of Object.entries(o)) {
+    if (k === "unavailable") continue;
+    if (typeof v === "number") out.push([prefix ? `${label(prefix)} · ${label(k)}` : label(k), v]);
+    else if (v && typeof v === "object" && !Array.isArray(v)) flatNums(v, k, out, depth + 1);
+  }
+  return out;
+}
+async function loadStats() {
+  const box = $("#stats-body");
+  box.innerHTML = '<div class="empty"><span class="spin"></span></div>';
+  const start = `${riyadhDay(S.statsRange - 1)}T00:00:00+03:00`, end = `${riyadhDay(0)}T23:59:59+03:00`;
+  const rb = { start, end, tz: TZ };
+  const [ov, vo, wa, us] = await Promise.allSettled([
+    api("POST", "/insights/overview", { body: rb }), api("POST", "/insights/voice", { body: rb }),
+    api("POST", "/insights/whatsapp", { body: rb }), api("GET", "/insights/usage", { query: { tz: TZ } }),
+  ]);
+  const block = (title, res, main) => {
+    if (res.status === "rejected") return `<div class="card"><div class="sec-title">${title}</div><div class="err">${esc(errText(res.reason))}</div></div>`;
+    const nums = flatNums(res.value).slice(0, 12);
+    const un = res.value?.unavailable; const unTxt = Array.isArray(un) && un.length ? `<div class="muted" style="font-size:12px;margin-top:8px">أجزاء ما تحمّلت هالمرة: ${esc(un.join("، "))}</div>` : "";
+    if (!nums.length) return `<div class="card"><div class="sec-title">${title}</div><div class="muted">ما فيه أرقام لهذي الفترة</div>${unTxt}</div>`;
+    return `<div class="card"><div class="sec-title">${title}</div><div class="kpis" style="margin:0">${nums.map(([l, v], i) => `<div class="card kpi${main && i === 0 ? " main" : ""}" style="background:var(--card2)"><span class="l">${esc(l)}</span><span class="v">${fmtNum(v)}</span></div>`).join("")}</div>${unTxt}</div>`;
+  };
+  box.innerHTML = `<div class="grid2">${block("نظرة عامة", ov, true)}${block("المكالمات", vo)}${block("واتساب", wa)}${block("الاستهلاك (الفترة الحالية)", us)}</div>`;
+}
+
+/* ---------- demo data (only when Nabrah is not configured) ---------- */
+const DEMO = (() => {
+  const now = Math.floor(Date.now() / 1000);
+  const convs = [
+    { id: 101, status: "open", unread_count: 1, timestamp: now - 180, meta: { sender: { name: "عميل تجريبي 1", phone_number: "+966500000001" } }, last_non_activity_message: { content: "أبغى موعد مساء إذا ممكن" } },
+    { id: 102, status: "pending", timestamp: now - 720, meta: { sender: { name: "عميل تجريبي 2", phone_number: "+966500000002" } }, last_non_activity_message: { content: "تم تأكيد موعد الأحد" } },
+    { id: 103, status: "resolved", timestamp: now - 5400, meta: { sender: { name: "عميل تجريبي 3", phone_number: "+966500000003" } }, last_non_activity_message: { content: "شكراً" } },
+  ];
+  const msgs = {
+    101: [
+      { id: 1, message_type: 1, content: "شكراً لاتصالك بالعيادة. هذا ملخص طلبك: تنظيف أسنان يوم الأحد. نكمل الحجز هنا؟", created_at: now - 600, sender: { type: "agent_bot" }, status: "read", content_attributes: { template_params: {} } },
+      { id: 2, message_type: 0, content: "أبغى موعد مساء إذا ممكن", created_at: now - 400, sender: { name: "عميل تجريبي 1" } },
+      { id: 3, message_type: 1, content: "ما عندي مواعيد مساء الأحد. أحوّلك لموظفة الاستقبال.", created_at: now - 390, sender: { type: "agent_bot" }, status: "delivered" },
+      { id: 4, message_type: 2, content: "تم تحويل المحادثة لفريق العيادة", created_at: now - 385 },
+    ],
+    102: [{ id: 5, message_type: 0, content: "أبغى أحجز", created_at: now - 900 }, { id: 6, message_type: 1, content: "تم تأكيد موعد الأحد", created_at: now - 720, sender: { type: "agent_bot" }, status: "read" }],
+    103: [{ id: 7, message_type: 0, content: "شكراً", created_at: now - 5400 }],
+  };
+  const calls = [
+    { id: "00000000-demo-0001", call_type: "inbound", status: "completed", duration: 134, agent_name: "وكيل تجريبي", call_from: "+966500000001", call_to: "+966110000000", call_started_at: new Date((now - 900) * 1000).toISOString(),
+      transcript: [{ role: "agent", content: "هلا، معك استقبال العيادة. كيف أقدر أخدمك؟" }, { role: "user", content: "أبغى موعد تنظيف أسنان يوم الأحد" }, { role: "agent", content: "المتاح الأحد صباحاً فقط. بأرسل لك التفاصيل على واتساب." }],
+      analysis_results: { "الخدمة": "تنظيف أسنان", "اليوم المطلوب": "الأحد" } },
+    { id: "00000000-demo-0002", call_type: "outbound", status: "no_answer", duration: 0, agent_name: "وكيل تجريبي", call_from: "+966110000000", call_to: "+966500000004", call_started_at: new Date((now - 4000) * 1000).toISOString() },
+  ];
+  const ok = (v) => Promise.resolve(JSON.parse(JSON.stringify(v)));
+  return { route(method, path, query, body) {
+    let m;
+    if (path === "/omni_v2/conversation/conversation") {
+      let l = convs.filter((c) => !query?.status_param || query.status_param === "all" || c.status === query.status_param);
+      if (query?.q) l = l.filter((c) => (c.meta.sender.phone_number + c.last_non_activity_message.content).includes(query.q));
+      return ok({ meta: {}, payload: Number(query?.page || 1) > 1 ? [] : l });
+    }
+    if ((m = path.match(/^\/omni_v2\/conversation\/conversation\/(\d+)\/messages$/))) {
+      if (method === "POST") { (msgs[m[1]] ||= []).push({ id: Date.now(), message_type: 1, private: !!body?.private, content: body?.content, created_at: Math.floor(Date.now() / 1000), sender: { name: "أنت", type: "user" }, status: "sent" }); return ok({}); }
+      return ok({ payload: query?.before ? [] : (msgs[m[1]] || []) });
+    }
+    if ((m = path.match(/^\/omni_v2\/conversation\/conversation\/(\d+)\/toggle_status$/))) { const c = convs.find((x) => x.id == m[1]); if (c) c.status = body.status; return ok({}); }
+    if ((m = path.match(/^\/omni_v2\/conversation\/conversation\/(\d+)(\/update_last_seen)?$/))) return ok(convs.find((x) => x.id == m[1]) || {});
+    if (path === "/call/search") { let l = calls; if (body?.q) l = l.filter((k) => (k.call_from + k.call_to).includes(body.q)); if (body?.status) l = l.filter((k) => k.status === body.status); if (body?.call_type) l = l.filter((k) => k.call_type === body.call_type); return ok({ calls: l, total_count: l.length, limit: 25, offset: 0 }); }
+    if ((m = path.match(/^\/call\/get-download-link\//))) return Promise.reject(new Error("التسجيل غير متاح في وضع العرض"));
+    if ((m = path.match(/^\/call\/(.+)$/))) return ok(calls.find((k) => k.id === m[1]) || {});
+    if (path.startsWith("/insights/")) return ok({ conversations: { total: 3, whatsapp: 3 }, calls: { total: 2, connected: 1 }, unavailable: [] });
+    return ok({});
+  } };
+})();
+
+boot();
+})();
+</script>
+</body>
+</html>
