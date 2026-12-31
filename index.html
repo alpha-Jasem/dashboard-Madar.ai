@@ -909,6 +909,30 @@ textarea.form-input { resize: vertical; min-height: 70px; }
 .text-purple { color: var(--purple-bright); }
 .text-silver { color: var(--silver); }
 .hidden { display: none !important; }
+/* ── Quotation ── */
+.q-wrap { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; max-width: 900px; }
+.q-internal { border: 1px dashed var(--border-purple); border-radius: 10px; padding: .9rem; font-size: .85rem; line-height: 1.9; }
+.q-doc { background: #fff; color: #12141C; border-radius: 10px; padding: 2rem; font-size: .85rem; line-height: 1.8; }
+.q-doc:empty { display: none; }
+.q-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 3px solid #2B63DE; padding-bottom: 1rem; }
+.q-brand { font-size: 1.4rem; font-weight: 700; color: #2B63DE; }
+.q-to { margin: 1rem 0; }
+.q-doc table { width: 100%; border-collapse: collapse; }
+.q-doc th, .q-doc td { display: table-cell !important; border-bottom: 1px solid #dde1ea; padding: .55rem .4rem; text-align: right; vertical-align: top; }
+.q-doc th { background: #12141C; color: #fff; font-weight: 600; }
+.q-doc tbody tr:hover { background: none; }
+.q-doc small { display: block; color: #5b6275; }
+.q-doc .q-strong td { font-weight: 700; background: #eef2fc; }
+.q-doc ul { margin-top: 1rem; padding-right: 1.2rem; color: #5b6275; }
+#q-print:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 480px) { .q-wrap { padding: .75rem; } .q-doc { padding: .9rem; font-size: .75rem; } }
+@media print {
+  body:has(#view-quote.active) { background: #fff; display: block; }
+  body:has(#view-quote.active) :is(.sidebar, .bottom-nav, .page-header, .form-grid, .q-internal) { display: none !important; }
+  body:has(#view-quote.active) .main { margin: 0; padding: 0; }
+  body:has(#view-quote.active) .q-wrap { padding: 0; max-width: none; }
+  .q-doc { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 0; }
+}
 </style>
 </head>
 <body>
@@ -959,6 +983,10 @@ textarea.form-input { resize: vertical; min-height: 70px; }
     <div class="nav-item" data-view="sales">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
       أدوات البيع
+    </div>
+    <div class="nav-item" data-view="quote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      عرض سعر
     </div>
   </nav>
   <div class="sidebar-footer">
@@ -1163,6 +1191,39 @@ textarea.form-input { resize: vertical; min-height: 70px; }
     </div>
   </section>
 
+  <!-- ── QUOTATION VIEW ── -->
+  <section class="view" id="view-quote">
+    <div class="page-header">
+      <div>
+        <div class="page-title">عرض سعر</div>
+        <div class="page-subtitle">عبّ البيانات واطبع العرض أو احفظه PDF</div>
+      </div>
+      <button class="btn-save" id="q-print">طباعة / PDF</button>
+    </div>
+    <div class="q-wrap">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label" for="q-client">اسم الشركة *</label><input class="form-input" id="q-client" type="text" value="" list="q-leads"></div>
+<datalist id="q-leads"></datalist>
+        <div class="form-group"><label class="form-label" for="q-contact">اسم المسؤول</label><input class="form-input" id="q-contact" type="text" value="" ></div>
+        <div class="form-group"><label class="form-label" for="q-minutes">دقائق المكالمات شهريًا</label><input class="form-input" id="q-minutes" type="number" value="400" min="0"></div>
+        <div class="form-group"><label class="form-label" for="q-chats">محادثات الشات بوت شهريًا</label><input class="form-input" id="q-chats" type="number" value="250" min="0"></div>
+        <div class="form-group"><label class="form-label" for="q-service">ردود الخدمة على واتساب شهريًا</label><input class="form-input" id="q-service" type="number" value="3000" min="0"></div>
+        <div class="form-group"><label class="form-label" for="q-utility">رسائل التأكيد والتذكير شهريًا</label><input class="form-input" id="q-utility" type="number" value="0" min="0"></div>
+        <div class="form-group"><label class="form-label" for="q-marketing">رسائل الحملات شهريًا</label><input class="form-input" id="q-marketing" type="number" value="1000" min="0"></div>
+        <div class="form-group"><label class="form-label" for="q-numbers">عدد أرقام واتساب</label><input class="form-input" id="q-numbers" type="number" value="1" min="1"></div>
+        <div class="form-group"><label class="form-label" for="q-months">مدة العقد (شهر)</label><input class="form-input" id="q-months" type="number" value="12" min="1"></div>
+        <div class="form-group"><label class="form-label" for="q-setup">رسوم التأسيس (ر.س)</label><input class="form-input" id="q-setup" type="number" value="0" min="0"></div>
+        <div class="form-group"><label class="form-label" for="q-markup">الربح فوق التكلفة %</label><input class="form-input" id="q-markup" type="number" value="200" min="0"></div>
+        <div class="form-group">
+          <label class="form-label"><input type="checkbox" id="q-vat" checked> إضافة ضريبة 15%</label>
+          <label class="form-label"><input type="checkbox" id="q-metaByClient"> العميل يدفع رسائل واتساب لميتا مباشرة</label>
+        </div>
+      </div>
+      <div class="q-internal" id="q-internal"></div>
+      <div class="q-doc" id="q-doc"></div>
+    </div>
+  </section>
+
 </main>
 
 <!-- ══ PACKAGE MODAL ══ -->
@@ -1234,6 +1295,10 @@ textarea.form-input { resize: vertical; min-height: 70px; }
     <div class="bottom-nav-item" data-view="sales">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
       البيع
+    </div>
+    <div class="bottom-nav-item" data-view="quote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      عرض سعر
     </div>
   </div>
 </nav>
@@ -1440,6 +1505,7 @@ function switchView(view) {
   if (view === 'table')      renderTable();
   if (view === 'analytics')  renderAnalytics();
   if (view === 'sales')      renderSalesTools();
+  if (view === 'quote')      initQuote();
 }
 document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(el => {
   el.addEventListener('click', () => switchView(el.dataset.view));
@@ -2458,5 +2524,6 @@ document.addEventListener('DOMContentLoaded', () => {
   switchView('dashboard');
 });
 </script>
+<script src="quote.js"></script>
 </body>
 </html>
